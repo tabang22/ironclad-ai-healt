@@ -1,6 +1,23 @@
+# Python
 __pycache__/
 *.pyc
 .venv/
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
+
+# Secrets - never commit. Copy the .env.example files instead.
 .env
+.env.*
+!.env.example
+
 # Real patient files must never be committed
 patients/
