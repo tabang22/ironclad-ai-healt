@@ -24,8 +24,11 @@ The safety check is shown first, so a warning never depends on the AI.
 
 ## Project layout
 
+All paths below are inside the `engine/` folder.
+
 ```
-IRONCLAD AI HEALTH/
+engine/
+  .env.example                 settings template (copy to .env; not read yet)
   start.bat                    double-click to start the web app
   server.py                    web server (FastAPI) + /api/check endpoint
   web/
@@ -86,6 +89,9 @@ Patient details are not saved in the browser.
    ```powershell
    $env:ANTHROPIC_API_KEY = "sk-ant-..."
    ```
+   This lasts until you close PowerShell. (`.env.example` shows the
+   settings the engine will read from a `.env` file. That reading is
+   added in Step 2. Until then, use the command above.)
 
 ## Use
 

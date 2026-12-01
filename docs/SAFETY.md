@@ -21,7 +21,9 @@ ship.
 ## Before any real patient
 
 - [ ] A doctor has reviewed and signed off every limit marked `[CHECK]`
-      in `engine/clinic_assistant/rules.py`, `symptoms.py` and the prompts.
+      in `engine/clinic_assistant/rules.py` and every prompt in
+      `engine/prompts/` (today: `system_prompt.md`), plus `symptoms.py`
+      once it exists.
 - [ ] POPIA review: consent wording, where data is stored (Supabase
       region), and operator agreements with Supabase and Anthropic.
 - [ ] Advice on SAHPRA rules for medical-device software, especially
@@ -31,8 +33,10 @@ ship.
 
 ## Changing a clinical limit
 
-1. Change it in `rules.py` **and** in both prompts in `engine/prompts/`.
+1. Change it in `rules.py` **and** in every prompt in `engine/prompts/`
+   that states it (today only `system_prompt.md`).
 2. Add or update a test in `engine/tests/`.
 3. Increase `RULES_VERSION` in `rules.py`. Every stored assessment
-   records the version used.
+   records the version used. *(Not added yet: `RULES_VERSION` is added
+   in Step 2, when assessments start being stored.)*
 4. Record who approved it, and why, in DECISIONS.md.

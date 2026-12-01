@@ -46,3 +46,22 @@ identifying data means less risk. Clinicians use clinic file numbers.
 ### D7. Assessments cannot be edited or deleted
 **Why:** a trustworthy record of what was shown, and when. Corrections
 are made by adding a new assessment.
+
+### D8. A separate Expo app, and the existing web page is kept
+**Decided by:** founder, 2026-12-02.
+**What:** patients and clinicians get a new Expo app (`mobile/`). The
+existing clinician web page (`engine/web/`) and its `/api/check`
+endpoint stay as they are. Both use the same engine and the same
+database. There is only one backend.
+**Why:** the web page already works and is tested. Building next to it,
+instead of replacing it, avoids breaking working functionality.
+
+### D9. Supabase for database, logins and access control
+**Decided by:** founder, 2026-12-02.
+**What:** a hosted Supabase project (on supabase.com). Database rules
+(Row Level Security) decide who can see what.
+**Why:** one service gives the database, sign-in and security rules.
+Hosted, so Docker and the Supabase command-line tool are not needed on
+this computer.
+**To decide before real patients:** the Supabase region (POPIA: where
+the data is stored).

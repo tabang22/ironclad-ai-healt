@@ -13,14 +13,21 @@ It does not diagnose, and it does not replace a doctor.
 
 ## What is in this repository
 
-| Folder | What it is |
-|---|---|
-| [engine/](engine/) | Python service: the safety rules and the Claude AI. Has its own tests. |
-| [mobile/](mobile/) | Expo app for iPhone, Android and web (patients and clinicians). |
-| [supabase/](supabase/) | Database tables and security rules (logins and stored assessments). |
-| [docs/](docs/) | How it fits together, why decisions were made, and safety rules. |
+| Folder | What it is | Status |
+|---|---|---|
+| [engine/](engine/) | Python service: the safety rules, the Claude AI, and the existing clinician web page. Has its own tests. | Working |
+| `mobile/` | Expo app for iPhone, Android and web (patients and clinicians). | Planned (Step 3) |
+| `supabase/` | Database tables and security rules (logins and stored assessments). | Planned (Step 1) |
+| [docs/](docs/) | How it fits together, why decisions were made, and safety rules. | Working |
 
 Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Settings and secrets
+
+Each part keeps its settings in a `.env` file in its own folder. Copy
+the `.env.example` file to `.env` and fill it in. `.env` files are
+listed in `.gitignore` and are never uploaded. See
+[engine/.env.example](engine/.env.example).
 
 ## Quick start (engine only)
 
