@@ -1,0 +1,18 @@
+{
+  "file_number": "TEST-002",
+  "age": 27,
+  "sex": "F",
+  "pregnant": true,
+  "pregnancy_weeks": 32,
+  "readings": {
+    "bp": "148/96",
+    "pulse": 88,
+    "temperature_c": 36.6,
+    "oxygen_pct": 98,
+    "weight_kg": 74
+  },
+  "symptoms": "headache, blurred vision, swollen face",
+  "duration": "2 days",
+  "conditions": [],
+  "medicines": []
+}

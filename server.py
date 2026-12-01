@@ -1,0 +1,140 @@
+"""IRONCLAD AI HEALTH - web server.
+
+Serves the web / mobile app and one API endpoint. The Anthropic API key
+stays here on the server; the browser or phone never sees it.
+
+Run:
+    python server.py            # this computer only: http://localhost:8000
+    python server.py --lan      # also phones on the same Wi-Fi (see README)
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import socket
+from pathlib import Path
+from typing import Any
+
+from fastapi import Body, FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from clinic_assistant import assistant
+from clinic_assistant.patient import patient_from_dict
+from clinic_assistant.rules import assess
+
+APP_NAME = "IRONCLAD AI HEALTH"
+WEB_DIR = Path(__file__).resolve().parent / "web"
+
+app = FastAPI(title=APP_NAME, docs_url=None, redoc_url=None)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; img-src 'self' data:; style-src 'self'; "
+        "script-src 'self'; connect-src 'self'; frame-ancestors 'none'"
+    )
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    if request.url.path.startswith("/api/"):
+        # Patient data must not be kept in browser or proxy caches.
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+# ------------------------------------------------------------------ API
+
+def _ai_configured() -> bool:
+    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+
+
+@app.get("/api/health")
+def health() -> dict[str, Any]:
+    return {"ok": True, "ai_configured": _ai_configured(), "model": assistant.MODEL}
+
+
+@app.post("/api/check")
+def check(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    """Run the safety check, then (optionally) ask the AI.
+
+    Body: the same JSON as a patient file, plus "use_ai": true/false.
+    """
+    use_ai = bool(payload.pop("use_ai", True))
+    try:
+        patient = patient_from_dict(payload)
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    assessment = assess(patient)
+    result: dict[str, Any] = {
+        "safety": assessment.to_dict(),
+        "ai": {"requested": use_ai, "text": None, "error": None},
+    }
+    if use_ai:
+        text, error = assistant.try_get_suggestion(patient, assessment)
+        result["ai"]["text"] = text
+        result["ai"]["error"] = error
+    return result
+
+
+# ------------------------------------------------------------------ app
+
+# The service worker must be served from the root so it can control the
+# whole site.
+@app.get("/sw.js", include_in_schema=False)
+def service_worker() -> FileResponse:
+    return FileResponse(WEB_DIR / "sw.js", media_type="text/javascript",
+                        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def manifest() -> FileResponse:
+    return FileResponse(WEB_DIR / "manifest.webmanifest",
+                        media_type="application/manifest+json")
+
+
+@app.get("/", include_in_schema=False)
+def index() -> FileResponse:
+    return FileResponse(WEB_DIR / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")
+
+
+# ------------------------------------------------------------------ run
+
+def _lan_ip() -> str:
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("10.255.255.255", 1))  # no packet is sent
+            return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+
+
+def main() -> None:
+    import uvicorn
+
+    parser = argparse.ArgumentParser(description=f"{APP_NAME} web server")
+    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--lan", action="store_true",
+                        help="Allow phones on the same Wi-Fi to connect")
+    args = parser.parse_args()
+
+    host = "0.0.0.0" if args.lan else "127.0.0.1"
+    print(f"\n  {APP_NAME}")
+    print(f"  Open on this computer:  http://localhost:{args.port}")
+    if args.lan:
+        print(f"  Open on a phone (same Wi-Fi):  http://{_lan_ip()}:{args.port}")
+        print("  WARNING: anyone on this Wi-Fi can open the app. Use only on a")
+        print("  trusted clinic network, and only with made-up test patients.")
+    if not _ai_configured():
+        print("  NOTE: ANTHROPIC_API_KEY is not set - only the safety check will work.")
+    print("  Press Ctrl+C to stop.\n")
+    uvicorn.run(app, host=host, port=args.port)
+
+
+if __name__ == "__main__":
+    main()
