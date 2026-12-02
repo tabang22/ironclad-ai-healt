@@ -1,0 +1,14 @@
+{
+  "name": "IRONCLAD AI HEALTH",
+  "short_name": "Ironclad",
+  "description": "Clinical support assistant for clinic nurses and doctors",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f8",
+  "theme_color": "#0f2a44",
+  "icons": [
+    { "src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

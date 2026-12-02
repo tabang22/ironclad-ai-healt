@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ironclad Health</title>
+  <meta name="description" content="Check your health readings and symptoms, and track them over time">
+  <meta name="theme-color" content="#0f2a44">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/static/icon.svg" alt="" width="32" height="32">
+      <div>
+        <h1>IRONCLAD HEALTH</h1>
+        <p class="tagline">Intelligence before deterioration.</p>
+      </div>
+    </div>
+    <button type="button" id="btn-logout" class="pill pill-muted" hidden>Log out</button>
+  </header>
+
+  <main>
+    <p class="test-warning" role="note">
+      <strong>Test version.</strong> Limits are not yet approved by a doctor.
+      In an emergency call <strong>10177</strong> or <strong>112</strong>.
+    </p>
+    <p id="setup-warning" class="form-error" role="alert" hidden>
+      The server is not connected to Supabase yet. See engine/.env.example.
+    </p>
+
+    <nav id="tabs" class="tabs" hidden aria-label="Sections">
+      <button type="button" data-view="check">New check</button>
+      <button type="button" data-view="history">History</button>
+      <button type="button" data-view="profile">Profile</button>
+    </nav>
+
+    <!-- 1. Register / log in -->
+    <section id="view-auth" hidden>
+      <form id="auth-form" class="card" novalidate>
+        <div class="segmented" role="radiogroup" aria-label="Log in or register">
+          <label><input type="radio" name="mode" value="login" checked><span>Log in</span></label>
+          <label><input type="radio" name="mode" value="signup"><span>Create account</span></label>
+        </div>
+        <label>Email
+          <input name="email" type="email" autocomplete="email" maxlength="254" required>
+        </label>
+        <label>Password <span class="hint">(at least 6 characters)</span>
+          <input name="password" type="password" autocomplete="current-password" minlength="6" maxlength="72" required>
+        </label>
+        <p id="auth-msg" class="form-error" role="alert" hidden></p>
+        <button type="submit" id="btn-auth" class="btn btn-primary btn-wide">Log in</button>
+      </form>
+    </section>
+
+    <!-- 2. Personal profile -->
+    <section id="view-profile" hidden>
+      <form id="profile-form" class="card" novalidate>
+        <h2>Your profile</h2>
+        <p class="privacy">Do <strong>not</strong> enter your SA ID number.</p>
+        <label>Full name
+          <input name="full_name" type="text" maxlength="200" autocomplete="name" required>
+        </label>
+        <label>Date of birth <span id="age-text" class="hint"></span>
+          <input name="date_of_birth" type="date" required>
+        </label>
+        <div class="field">
+          <span class="field-label">Sex</span>
+          <div class="segmented" role="radiogroup" aria-label="Sex">
+            <label><input type="radio" name="sex" value="F"><span>Female</span></label>
+            <label><input type="radio" name="sex" value="M"><span>Male</span></label>
+          </div>
+        </div>
+        <label>Known conditions <span class="hint">(comma separated, e.g. high blood pressure, diabetes)</span>
+          <input name="conditions" type="text" maxlength="600">
+        </label>
+        <label>Current medicines <span class="hint">(comma separated)</span>
+          <input name="medicines" type="text" maxlength="600">
+        </label>
+        <p id="profile-msg" class="form-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-wide">Save profile</button>
+      </form>
+    </section>
+
+    <!-- 3 + 4. Readings and symptoms -->
+    <section id="view-check" hidden>
+      <form id="check-form" novalidate autocomplete="off">
+        <fieldset id="pregnancy-box" class="card" hidden>
+          <legend>Pregnancy</legend>
+          <div class="field">
+            <span class="field-label">Are you pregnant?</span>
+            <div class="segmented" role="radiogroup" aria-label="Pregnant">
+              <label><input type="radio" name="pregnant" value="yes"><span>Yes</span></label>
+              <label><input type="radio" name="pregnant" value="no"><span>No</span></label>
+            </div>
+          </div>
+          <label id="weeks-field" hidden>Weeks pregnant
+            <input name="pregnancy_weeks" type="text" inputmode="decimal" maxlength="4">
+          </label>
+        </fieldset>
+
+        <fieldset class="card">
+          <legend>Readings <span class="hint">(leave blank if not measured)</span></legend>
+          <div class="field">
+            <span class="field-label">Blood pressure (mmHg)</span>
+            <div class="bp">
+              <input name="bp_systolic" type="text" inputmode="numeric" maxlength="3" aria-label="Systolic" placeholder="top">
+              <span aria-hidden="true">/</span>
+              <input name="bp_diastolic" type="text" inputmode="numeric" maxlength="3" aria-label="Diastolic" placeholder="bottom">
+            </div>
+          </div>
+          <div class="row">
+            <label>Pulse (beats/min)
+              <input name="pulse" type="text" inputmode="numeric" maxlength="4">
+            </label>
+            <label>Temperature (°C)
+              <input name="temperature_c" type="text" inputmode="decimal" maxlength="5">
+            </label>
+          </div>
+          <div class="row">
+            <label>Blood sugar (mmol/L)
+              <input name="blood_sugar_mmol" type="text" inputmode="decimal" maxlength="5">
+            </label>
+            <label>Oxygen (%)
+              <input name="oxygen_pct" type="text" inputmode="numeric" maxlength="3">
+            </label>
+          </div>
+          <label class="check">
+            <input name="blood_sugar_hi" type="checkbox"> Sugar meter shows "HI"
+          </label>
+          <label>Weight (kg)
+            <input name="weight_kg" type="text" inputmode="decimal" maxlength="5">
+          </label>
+        </fieldset>
+
+        <fieldset class="card">
+          <legend>Symptoms</legend>
+          <label>How do you feel?
+            <textarea name="symptoms" rows="3" maxlength="1000"
+              placeholder="e.g. headache, blurred vision, no chest pain"></textarea>
+          </label>
+          <label>For how long
+            <input name="duration" type="text" maxlength="100" placeholder="e.g. 3 days">
+          </label>
+        </fieldset>
+
+        <p id="check-msg" class="form-error" role="alert" hidden></p>
+        <button type="submit" id="btn-check" class="btn btn-primary btn-wide">Check now</button>
+      </form>
+    </section>
+
+    <!-- 5 + 6 + 7. Result -->
+    <section id="view-result" hidden aria-live="polite">
+      <div id="result-banner" class="banner"></div>
+      <div id="result-details"></div>
+      <p id="result-saved" class="muted"></p>
+      <div class="actions">
+        <button type="button" id="btn-again" class="btn btn-secondary">New check</button>
+        <button type="button" id="btn-to-history" class="btn btn-primary">History</button>
+      </div>
+    </section>
+
+    <!-- 8. History and trends -->
+    <section id="view-history" hidden>
+      <h2>Trends</h2>
+      <div id="trends" class="trends"></div>
+      <h2>Previous checks</h2>
+      <div id="history-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    This is a suggestion, not a diagnosis. If you feel very unwell, get help now.
+  </footer>
+
+  <script src="/static/v1.js"></script>
+</body>
+</html>

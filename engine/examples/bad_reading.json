@@ -1,0 +1,16 @@
+{
+  "file_number": "TEST-004",
+  "age": 35,
+  "sex": "M",
+  "readings": {
+    "bp": "130/85",
+    "pulse": 500,
+    "temperature_c": 36.9,
+    "blood_sugar_mmol": 180,
+    "oxygen_pct": 97
+  },
+  "symptoms": "feels tired, thirsty",
+  "duration": "1 week",
+  "conditions": [],
+  "medicines": []
+}

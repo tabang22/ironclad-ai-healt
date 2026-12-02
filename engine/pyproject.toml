@@ -1,0 +1,32 @@
+# The engine's "ID card": its name, which Python it needs, the tools
+# (libraries) it uses, and where its code lives.
+#
+# Install for development (from the engine folder):
+#   python -m venv .venv
+#   .venv\Scripts\python.exe -m pip install -e .
+# "-e" means "editable": Python uses the code in src/ directly, so your
+# changes take effect without reinstalling.
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ironclad-engine"
+version = "0.1.0"
+description = "Ironclad Health medical intelligence engine (clinical decision support)"
+requires-python = ">=3.10"
+dependencies = [
+    "anthropic>=2.0",   # Claude AI
+    "fastapi>=0.110",   # the engine's web interface
+    "uvicorn>=0.29",    # runs the FastAPI server
+    "httpx>=0.27",      # talks to Supabase; also used by tests
+]
+
+[project.scripts]
+# Short commands available after installing
+ironclad-server = "ironclad_engine.api.server:main"
+ironclad-cli = "ironclad_engine.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
