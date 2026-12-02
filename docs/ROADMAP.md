@@ -9,7 +9,7 @@ How the stages fit together technically is explained in
 
 | # | Stage | What you'll have at the end | Status |
 |---|---|---|---|
-| 0 | **Restore and reorganise** | Old engine back from history in the new folder layout, all 61 tests passing, automatic testing on GitHub, docs updated. Nothing is rewritten, only moved. | In progress |
+| 0 | **Restore and reorganise** | Old engine back from history in the new folder layout, all 61 tests passing, automatic testing on GitHub, docs updated. Nothing is rewritten, only moved. | Done (2026-12-03) |
 | 1 | **Richer patient record** | Structured symptoms, history, medicines, allergies, examination findings. Database tables added (migration 0002) with security rules. | Not started |
 | 2 | **Stronger safety layer** | Combination danger rules, early-warning scores, trends over time. Every limit listed for clinician sign-off. | Not started |
 | 3 | **Knowledge base v0** | The format, the automatic checker and the source register. First 20–40 conditions for one clinical area (see "Open questions"), drafted from the Standard Treatment Guidelines and reviewed by a clinician. | Not started |
