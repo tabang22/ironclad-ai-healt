@@ -65,3 +65,11 @@ Hosted, so Docker and the Supabase command-line tool are not needed on
 this computer.
 **To decide before real patients:** the Supabase region (POPIA: where
 the data is stored).
+
+### D10. V1: patients register themselves and enter their own name
+**Decided by:** founder, 2026-12-02.
+**What:** the V1 patient app (`/app`) lets a person sign up, create their
+own profile (full name, date of birth, sex, conditions, medicines) and
+save checks. This replaces D6 for self-registered patients only;
+clinic-registered patients still have no name stored. SA ID numbers are
+still refused. V1 uses the fixed safety rules only, no AI.

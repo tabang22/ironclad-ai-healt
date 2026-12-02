@@ -16,7 +16,11 @@ from typing import Optional
 
 from .patient import Patient
 
-URGENT_BANNER = "URGENT: See this patient now. Think about sending to hospital."
+# Increase when any limit or rule changes. Stored with every saved
+# assessment (see docs/SAFETY.md).
+RULES_VERSION = "2026.12-draft1"
+
+URGENT_BANNER ="URGENT: See this patient now. Think about sending to hospital."
 PRIORITY_BANNER = "PRIORITY: The doctor should see this patient today."
 CHILD_NOTE = (
     "Adult limits do not apply. The doctor must check this child's "

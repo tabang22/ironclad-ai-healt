@@ -22,6 +22,18 @@ It does not diagnose, and it does not replace a doctor.
 
 Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Run V1 (patient app)
+
+1. In Supabase (supabase.com), create a project. In **SQL Editor**, paste and
+   run [supabase/migrations/0001_initial_schema.sql](supabase/migrations/0001_initial_schema.sql) once.
+2. For quick testing: **Authentication > Sign In / Providers > Email**, turn
+   off "Confirm email". (Otherwise each new account must click the email link.)
+3. Copy `engine/.env.example` to `engine/.env` and fill in `SUPABASE_URL`
+   and `SUPABASE_PUBLISHABLE_KEY` (Project Settings > API).
+4. Double-click `engine/start.bat` and open http://localhost:8000/app
+
+The original clinician page is still at http://localhost:8000
+
 ## Settings and secrets
 
 Each part keeps its settings in a `.env` file in its own folder. Copy

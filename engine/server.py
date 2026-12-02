@@ -22,11 +22,13 @@ from fastapi.staticfiles import StaticFiles
 from clinic_assistant import assistant
 from clinic_assistant.patient import patient_from_dict
 from clinic_assistant.rules import assess
+import v1_api
 
 APP_NAME = "IRONCLAD AI HEALTH"
 WEB_DIR = Path(__file__).resolve().parent / "web"
 
 app = FastAPI(title=APP_NAME, docs_url=None, redoc_url=None)
+v1_api.install(app)  # V1 patient app API (/api/v1/...) and engine/.env settings
 
 
 @app.middleware("http")
@@ -100,7 +102,13 @@ def index() -> FileResponse:
     return FileResponse(WEB_DIR / "index.html", headers={"Cache-Control": "no-cache"})
 
 
-app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")
+@app.get("/app", include_in_schema=False)
+def patient_app() -> FileResponse:
+    """V1 patient app: register, profile, checks, history and trends."""
+    return FileResponse(WEB_DIR / "app.html", headers={"Cache-Control": "no-cache"})
+
+
+app.mount("/static",StaticFiles(directory=WEB_DIR / "static"), name="static")
 
 
 # ------------------------------------------------------------------ run
@@ -125,11 +133,14 @@ def main() -> None:
 
     host = "0.0.0.0" if args.lan else "127.0.0.1"
     print(f"\n  {APP_NAME}")
-    print(f"  Open on this computer:  http://localhost:{args.port}")
+    print(f"  Patient app (V1):       http://localhost:{args.port}/app")
+    print(f"  Clinician page:         http://localhost:{args.port}")
     if args.lan:
         print(f"  Open on a phone (same Wi-Fi):  http://{_lan_ip()}:{args.port}")
         print("  WARNING: anyone on this Wi-Fi can open the app. Use only on a")
         print("  trusted clinic network, and only with made-up test patients.")
+    if not v1_api.sb.configured():
+        print("  NOTE: Supabase is not set up (engine/.env) - the patient app cannot log in.")
     if not _ai_configured():
         print("  NOTE: ANTHROPIC_API_KEY is not set - only the safety check will work.")
     print("  Press Ctrl+C to stop.\n")
