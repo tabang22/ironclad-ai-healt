@@ -21,6 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from ironclad_engine.ai import assistant
 from ironclad_engine.intake import prepare_patient
 from ironclad_engine.intake.catalogue import default_catalogue
+from ironclad_engine.safety import signoff
 from ironclad_engine.safety.rules import assess
 from ironclad_engine.api import v1_api
 from ironclad_engine.paths import WEB_DIR
@@ -55,6 +56,13 @@ def _ai_configured() -> bool:
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     return {"ok": True, "ai_configured": _ai_configured(), "model": assistant.MODEL}
+
+
+@app.get("/api/signoff")
+def signoff_list(request: Request, response: Response) -> dict[str, Any]:
+    """Every limit and rule, for clinical sign-off (health workers only)."""
+    v1_api.require_health_worker(request, response)
+    return signoff.to_dict()
 
 
 @app.get("/api/symptoms")
@@ -117,6 +125,12 @@ def clinic_page() -> FileResponse:
     """Health worker page. The page sends people who are not logged-in
     health workers back to the front door, and /api/check refuses them."""
     return FileResponse(WEB_DIR / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/clinic/signoff", include_in_schema=False)
+def signoff_page() -> FileResponse:
+    """Printable clinical sign-off list (health workers only, like /clinic)."""
+    return FileResponse(WEB_DIR / "signoff.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/app/confirmed", include_in_schema=False)

@@ -44,9 +44,16 @@ ship.
 
 ## Changing a clinical limit
 
-1. Change it in `safety/rules.py` **and** in every prompt in `engine/prompts/`
-   that states it (today only `system_prompt.md`).
+1. Change it in the code where it lives (`safety/rules.py`, `safety/news2.py`,
+   `safety/combinations.py` or `trends/changes.py`) **and** in every prompt in
+   `engine/prompts/` that states it (today only `system_prompt.md`).
 2. Add or update a test in `engine/tests/unit/`.
 3. Increase `RULES_VERSION` in `safety/rules.py`. Every stored assessment
    records the version used.
-4. Record who approved it, and why, in DECISIONS.md.
+4. Regenerate the sign-off list: `python -m ironclad_engine.safety.signoff --write`
+   (updates `docs/CLINICAL_SIGNOFF.md`). A new limit must also be added to
+   `safety/signoff.py` - the tests fail until it is.
+5. Record who approved it, and why, in DECISIONS.md.
+
+The full list of limits for clinical sign-off is `docs/CLINICAL_SIGNOFF.md`
+(printable in the app at `/clinic/signoff` for health workers).

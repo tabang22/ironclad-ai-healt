@@ -144,3 +144,23 @@ class TestOlderAccounts(AccountBase):
         self.assertEqual(self.accounts.saved_types, ["health_worker"])
         self.assertEqual(self.client.get("/api/v1/me").json()["account_type"], "health_worker")
         self.assertEqual(self.try_login("patient").status_code, 403)  # cannot switch later
+
+
+class TestSignoffPage(AccountBase):
+    account_type = "health_worker"
+
+    def test_health_worker_gets_the_list(self):
+        self.login()
+        res = self.client.get("/api/signoff", headers=H)
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(res.json()["sections"])
+        self.assertEqual(self.client.get("/clinic/signoff").status_code, 200)
+
+    def test_not_logged_in_refused(self):
+        self.assertEqual(self.client.get("/api/signoff", headers=H).status_code, 401)
+
+
+class TestSignoffPatientRefused(AccountBase):
+    def test_patient_refused(self):
+        self.login()
+        self.assertEqual(self.client.get("/api/signoff", headers=H).status_code, 403)

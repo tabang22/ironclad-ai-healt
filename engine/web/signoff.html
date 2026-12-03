@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Clinical sign-off list - Ironclad Health</title>
+  <meta name="theme-color" content="#0f2a44">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="signoff-page">
+  <header class="topbar no-print">
+    <div class="brand">
+      <img src="/static/icon.svg" alt="" width="32" height="32">
+      <div>
+        <h1>IRONCLAD HEALTH</h1>
+        <p class="tagline">Clinical sign-off list</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <a class="pill pill-muted" href="/clinic">Back</a>
+      <button type="button" id="btn-print" class="pill pill-muted">Print / save as PDF</button>
+    </div>
+  </header>
+
+  <!-- Hidden until the server confirms this is a logged-in health worker. -->
+  <main id="signoff-main" class="signoff" hidden>
+    <h1 class="print-only">Ironclad Health - clinical sign-off list</h1>
+    <p>Every limit and rule the safety layer uses, read directly from the code.
+      <strong>Nothing here is approved yet.</strong> For each item the clinical advisor
+      ticks <strong>Approve</strong>, or writes the change and the reason.</p>
+    <p id="summary" class="signoff-summary"></p>
+    <ul class="signoff-key">
+      <li><span class="basis basis-published">Published source</span> taken from the named
+        guideline - check it applies in South Africa.</li>
+      <li><span class="basis basis-draft">Ironclad draft</span> our own choice, no published
+        number.</li>
+      <li><span class="basis basis-not-recorded">Source not recorded</span> from the original
+        engine - check these first.</li>
+    </ul>
+    <div id="sections"></div>
+
+    <section class="card signoff-sign">
+      <h2>Sign-off</h2>
+      <p>Clinical advisor name: ______________________________</p>
+      <p>Registration (HPCSA / SANC) number: ________________</p>
+      <p>Signature: ______________________ Date: ____________</p>
+    </section>
+  </main>
+
+  <script src="/static/signoff.js"></script>
+</body>
+</html>

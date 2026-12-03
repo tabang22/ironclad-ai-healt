@@ -329,3 +329,32 @@ button.pill { border: 0; font: inherit; cursor: pointer; }
 
 /* Changes since earlier checks (Stage 2c) */
 .card.changes { border-left: 5px solid var(--priority); }
+
+/* Clinical sign-off list page (Stage 2d) */
+.signoff { max-width: 1200px; }
+.signoff-summary { font-weight: 700; }
+.signoff-key { padding-left: 18px; font-size: 0.92rem; }
+.signoff-key li { margin: 4px 0; }
+.table-scroll { overflow-x: auto; }
+.signoff-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.signoff-table th, .signoff-table td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.signoff-table th { background: var(--bg, #f4f6f8); }
+.signoff-id { font-weight: 700; white-space: nowrap; }
+.signoff-decision { white-space: pre-line; min-width: 110px; }
+.basis { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.basis-published { background: var(--ok-bg); color: var(--ok); }
+.basis-draft { background: var(--priority-bg); color: var(--priority); }
+.basis-not-recorded { background: var(--urgent-bg); color: var(--urgent); }
+.print-only { display: none; }
+.test-warning a { display: inline-block; margin-top: 4px; font-weight: 600; }
+
+@media print {
+  .no-print, .footer { display: none !important; }
+  .print-only { display: block; font-size: 1.3rem; }
+  body { background: #fff; }
+  .signoff { max-width: none; }
+  .card { border: 0; padding: 0; }
+  .signoff-table { font-size: 9pt; }
+  .signoff-table tr { break-inside: avoid; }
+  .basis { border: 1px solid #999; }
+}

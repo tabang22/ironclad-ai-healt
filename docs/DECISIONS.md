@@ -325,3 +325,23 @@ patterns (possible conditions) - the database refuses it (D4).
 `RULES_VERSION` raised to `2026.12-draft5`.
 **Why:** a patient getting worse slowly can look "normal" at each
 single check; comparing with earlier checks catches it.
+
+### D25. One clinical sign-off list, built from the code (Stage 2d)
+**Decided by:** founder (Stage 2 plan), 2026-12-03.
+**What:** `engine/src/ironclad_engine/safety/signoff.py` lists every limit
+and rule of the safety layer (72 items today: single readings, pregnancy,
+children, impossible-reading ranges, NEWS2, dangerous combinations,
+changes over time, symptom words). Each item shows the current value
+(read from the code), what it does, its source, and its basis:
+**published source**, **Ironclad draft** (no published number) or
+**source not recorded** (the original engine's limits - to be checked
+first against South African guidelines). It is written to
+`docs/CLINICAL_SIGNOFF.md` with Approve / Change boxes and a signature
+block, and shown printably to health workers at `/clinic/signoff`.
+Tests fail if a limit is added to the code but not to the list, or if
+the document is out of date.
+**Why:** a clinician (and later the Department of Health) must be able to
+see and approve every number the app uses, in one place, and the list
+must never disagree with what the app actually does.
+**Next:** a named clinical advisor signs it off (open question in
+ROADMAP.md); approved changes follow `docs/SAFETY.md`.
