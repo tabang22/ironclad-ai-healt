@@ -17,6 +17,8 @@ from ironclad_engine.models.patient import (
 from ironclad_engine.paths import EXAMPLES_DIR
 from ironclad_engine.safety.rules import RULES_VERSION, assess
 
+from .helpers import as_health_worker
+
 
 def make(**kw):
     readings = kw.pop("readings", {})
@@ -107,6 +109,7 @@ class TestMistakesAreRefused(unittest.TestCase):
         self.assertRefused(allergies=["penicillin"], no_known_allergies=True)
 
     def test_api_returns_422_for_bad_input(self):
+        as_health_worker(self)
         r = TestClient(app).post("/api/check", json={
             "age": 30, "readings": {"consciousness": "sleepy"}, "use_ai": False})
         self.assertEqual(r.status_code, 422)
@@ -117,7 +120,7 @@ class TestStructuredInputReachesSafetyRules(unittest.TestCase):
     """A danger sign must be caught however it was entered."""
 
     def test_rules_version_was_raised(self):
-        self.assertEqual(RULES_VERSION, "2026.12-draft2")
+        self.assertEqual(RULES_VERSION, "2026.12-draft3")
 
     def test_structured_chest_pain_with_empty_text_is_urgent(self):
         a = assess(make(structured_symptoms=[{"name": "chest pain"}]))

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ironclad Health</title>
-  <meta name="description" content="Check your health readings and symptoms, and track them over time">
+  <meta name="description" content="Ironclad Health: log in as a patient or a health worker">
   <meta name="theme-color" content="#0f2a44">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/styles.css">
@@ -36,9 +36,25 @@
       <button type="button" data-view="profile">Profile</button>
     </nav>
 
-    <!-- 1. Register / log in -->
+    <!-- 1. Every time someone is logged out: patient or health worker? -->
+    <section id="view-choose" hidden>
+      <div class="card">
+        <h2>Welcome. Who are you?</h2>
+        <p class="muted">Choose, then log in or create an account.</p>
+        <div class="choose-type">
+          <button type="button" class="btn btn-primary btn-wide" data-type="patient">I am a Patient</button>
+          <button type="button" class="btn btn-secondary btn-wide" data-type="health_worker">I am a Health worker</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1b. Log in / create account (as the type chosen above) -->
     <section id="view-auth" hidden>
       <form id="auth-form" class="card" novalidate>
+        <div class="auth-head">
+          <h2 id="auth-title">Log in</h2>
+          <button type="button" id="btn-change-type" class="linkish">Change</button>
+        </div>
         <div class="segmented" role="radiogroup" aria-label="Log in or register">
           <label><input type="radio" name="mode" value="login" checked><span>Log in</span></label>
           <label><input type="radio" name="mode" value="signup"><span>Create account</span></label>

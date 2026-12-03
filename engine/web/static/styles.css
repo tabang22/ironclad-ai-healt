@@ -289,3 +289,24 @@ button.pill { border: 0; font: inherit; cursor: pointer; }
 .symptom-row .segmented { margin-top: 0; flex: 0 0 auto; }
 .symptom-row .segmented span { min-height: 36px; padding: 6px 10px; font-size: 0.85rem; }
 .symptom-row.yes .name { font-weight: 700; }
+
+/* NEWS2 early-warning score card */
+.news2-total { font-size: 1.2rem; font-weight: 700; margin: 4px 0 8px; padding: 6px 10px; border-radius: 8px; }
+.news2-low { background: var(--ok-bg); color: var(--ok); }
+.news2-low-medium { background: var(--priority-bg); color: var(--priority); }
+.news2-medium, .news2-high { background: var(--urgent-bg); color: var(--urgent); }
+.news2-unknown { background: var(--priority-bg); color: var(--priority); }
+.news2-warn { font-weight: 600; color: var(--priority); }
+.news2-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.95rem; }
+.news2-table th, .news2-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.news2-table td:last-child, .news2-table th:last-child { text-align: right; }
+.news2-three td { font-weight: 700; color: var(--urgent); }
+.small { font-size: 0.85rem; }
+
+/* Front door: patient or health worker, then log in */
+.choose-type { display: grid; gap: 10px; margin-top: 12px; }
+.auth-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.auth-head h2 { margin: 0 0 10px; font-size: 1.1rem; }
+.linkish { background: none; border: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; padding: 4px; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.who { color: #fff; opacity: 0.85; font-size: 0.85rem; }

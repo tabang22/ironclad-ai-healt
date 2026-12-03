@@ -4,8 +4,15 @@ Journey: register / log in -> personal profile -> enter readings and
 symptoms -> the existing safety engine (rules.py) assesses them -> the
 result is shown and saved -> view history and trends.
 
-No AI is used in V1. The existing /api/check endpoint and the clinician
-web page are not changed.
+No AI is used in V1.
+
+Everyone logs in with an email address. Each time they log in they first
+choose "patient" or "health worker"; the choice must match the account
+type set when the account was created ("account type"). Health workers use
+the clinician page (/clinic) and /api/check; see require_health_worker.
+The account type only decides which screens a person gets. It does NOT
+give access to anyone's records: in the database a person only becomes
+a clinician when the founder or a clinic admin sets their role.
 
 Login tokens are kept in HttpOnly, SameSite=Strict cookies, so page
 JavaScript never sees them. State-changing requests must also send the
@@ -28,7 +35,9 @@ from ironclad_engine.safety.rules import RULES_VERSION, assess
 
 ACCESS_COOKIE = "ic_access"
 REFRESH_COOKIE = "ic_refresh"
-COOKIE_PATH = "/api/v1"
+COOKIE_PATH = "/api"          # sent to /api/v1/... and to /api/check
+OLD_COOKIE_PATH = "/api/v1"   # before account types; still removed on log out
+ACCOUNT_TYPES = ("patient", "health_worker")
 CSRF_HEADER = "x-ironclad"
 
 # What a patient sees. SAFETY.md rule 5: URGENT always shows emergency numbers.
@@ -74,8 +83,9 @@ def _set_session(request: Request, response: Response, data: dict[str, Any]) -> 
 
 
 def _clear_session(response: Response) -> None:
-    response.delete_cookie(ACCESS_COOKIE, path=COOKIE_PATH)
-    response.delete_cookie(REFRESH_COOKIE, path=COOKIE_PATH)
+    for path in (COOKIE_PATH, OLD_COOKIE_PATH):
+        response.delete_cookie(ACCESS_COOKIE, path=path)
+        response.delete_cookie(REFRESH_COOKIE, path=path)
 
 
 def _token(request: Request, response: Response) -> str:
@@ -104,6 +114,17 @@ def _token(request: Request, response: Response) -> str:
 class Credentials(BaseModel):
     email: str = Field(min_length=3, max_length=254)
     password: str = Field(min_length=6, max_length=72)
+
+
+class SignupIn(Credentials):
+    account_type: Literal["patient", "health_worker"]
+
+
+class LoginIn(Credentials):
+    account_type: Literal["patient", "health_worker"]
+
+
+TYPE_NAMES = {"patient": "patient", "health_worker": "health worker"}
 
 
 class ProfileIn(BaseModel):
@@ -139,6 +160,30 @@ def _get_profile(token: str) -> Optional[dict[str, Any]]:
     return profile
 
 
+def _account(token: str) -> dict[str, Any]:
+    """Ask Supabase who this is. Unlike token_claims(), this CHECKS the token,
+    so it is safe to use for deciding what a person may do."""
+    try:
+        user = sb.request("GET", "/auth/v1/user", token=token) or {}
+    except sb.SupabaseError as exc:
+        if exc.status in (401, 403):
+            raise HTTPException(status_code=401, detail="Please log in again.") from exc
+        raise
+    kind = (user.get("user_metadata") or {}).get("account_type")
+    return {"email": user.get("email"),
+            "account_type": kind if kind in ACCOUNT_TYPES else None}
+
+
+def require_health_worker(request: Request, response: Response) -> str:
+    """Only logged-in health workers may use /api/check (the clinician page)."""
+    _csrf_guard(request)
+    token = _token(request, response)
+    if _account(token)["account_type"] != "health_worker":
+        raise HTTPException(status_code=403,
+                            detail="Only health worker accounts can use this page.")
+    return token
+
+
 def age_on(dob: date, today: date) -> float:
     return round((today - dob).days / 365.25, 2)
 
@@ -163,11 +208,12 @@ def confirm_page_url(request: Request) -> str:
 
 
 @router.post("/auth/signup")
-def signup(request: Request, response: Response, body: Credentials) -> dict[str, Any]:
+def signup(request: Request, response: Response, body: SignupIn) -> dict[str, Any]:
     try:
         data = sb.request("POST", "/auth/v1/signup",
                           params={"redirect_to": confirm_page_url(request)},
-                          json_body={"email": body.email.strip(), "password": body.password})
+                          json_body={"email": body.email.strip(), "password": body.password,
+                                     "data": {"account_type": body.account_type}})
     except sb.SupabaseError as exc:
         raise HTTPException(status_code=400 if exc.status < 500 else 502, detail=exc.message)
     if data and data.get("access_token"):
@@ -178,14 +224,30 @@ def signup(request: Request, response: Response, body: Credentials) -> dict[str,
 
 
 @router.post("/auth/login")
-def login(request: Request, response: Response, body: Credentials) -> dict[str, Any]:
+def login(request: Request, response: Response, body: LoginIn) -> dict[str, Any]:
     try:
         data = sb.request("POST", "/auth/v1/token", params={"grant_type": "password"},
                           json_body={"email": body.email.strip(), "password": body.password})
     except sb.SupabaseError as exc:
         raise HTTPException(status_code=400 if exc.status < 500 else 502, detail=exc.message)
+
+    token = data["access_token"]
+    current = _account(token)["account_type"]
+    if current is None:
+        # Account made before account types existed: the first choice is kept.
+        sb.request("PUT", "/auth/v1/user", token=token,
+                   json_body={"data": {"account_type": body.account_type}})
+    elif current != body.account_type:
+        try:
+            sb.request("POST", "/auth/v1/logout", token=token)  # end the session just made
+        except sb.SupabaseError:
+            pass
+        name = TYPE_NAMES[current]
+        raise HTTPException(status_code=403, detail=(
+            f"This email is registered as a {name} account. "
+            f"Go back and choose \"{name.capitalize()}\", or use a different account."))
     _set_session(request, response, data)
-    return {"logged_in": True}
+    return {"logged_in": True, "account_type": body.account_type}
 
 
 @router.post("/auth/logout")
@@ -205,8 +267,9 @@ def logout(request: Request, response: Response) -> dict[str, Any]:
 @router.get("/me")
 def me(request: Request, response: Response) -> dict[str, Any]:
     token = _token(request, response)
-    claims = sb.token_claims(token)
-    return {"email": claims.get("email"), "profile": _get_profile(token)}
+    account = _account(token)
+    profile = _get_profile(token) if account["account_type"] == "patient" else None
+    return {**account, "profile": profile}
 
 
 @router.put("/me/profile")

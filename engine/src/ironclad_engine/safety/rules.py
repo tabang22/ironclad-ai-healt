@@ -15,10 +15,11 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from ..models.patient import Patient
+from . import news2 as news2_score
 
 # Increase when any limit or rule changes. Stored with every saved
 # assessment (see docs/SAFETY.md).
-RULES_VERSION = "2026.12-draft2"  # draft2: structured symptoms, exam findings and alertness also checked
+RULES_VERSION = "2026.12-draft3"  # draft3: NEWS2 early-warning score added (see safety/news2.py)
 
 URGENT_BANNER ="URGENT: See this patient now. Think about sending to hospital."
 PRIORITY_BANNER = "PRIORITY: The doctor should see this patient today."
@@ -58,6 +59,7 @@ PLAUSIBLE = {
     "temperature_c": ("Temperature", 30, 44),
     "blood_sugar_mmol": ("Blood sugar", 0.5, 40),
     "oxygen_pct": ("Oxygen", 50, 100),
+    "respiratory_rate": ("Breathing rate", 2, 80),
     "weight_kg": ("Weight", 0.5, 350),
 }
 
@@ -155,6 +157,7 @@ class Assessment:
     notes: list[str] = field(default_factory=list)
     signs_found: set[str] = field(default_factory=set)
     missing: list[str] = field(default_factory=list)
+    news2: Optional[news2_score.News2] = None
 
     def _raise(self, level: str, reason: str) -> None:
         if level == "URGENT" or self.level is None:
@@ -183,6 +186,7 @@ class Assessment:
             "notes": list(self.notes),
             "missing": list(self.missing),
             "signs_found": sorted(self.signs_found),
+            "news2": self.news2.to_dict() if self.news2 else None,
         }
 
     def to_text(self) -> str:
@@ -195,6 +199,8 @@ class Assessment:
             lines += [f"  - {x}" for x in self.reasons]
         else:
             lines.append("No danger signs found by the fixed rules.")
+        if self.news2:
+            lines.append(self.news2.summary())
         lines += [f"Note: {x}" for x in self.notes]
         if self.missing:
             lines.append("Missing readings: " + ", ".join(self.missing))
@@ -258,11 +264,49 @@ def _missing(p: Patient) -> list[str]:
         out.append("blood sugar")
     if r.oxygen_pct is None:
         out.append("oxygen")
+    if r.respiratory_rate is None:
+        out.append("breathing rate")
+    if r.consciousness is None:
+        out.append("alertness")
     if p.age is None:
         out.append("age")
     if p.sex == "F" and p.pregnant is None and (p.age is None or 12 <= p.age <= 55):
         out.append("pregnancy status")
     return out
+
+
+def _apply_news2(p: Patient, v: dict[str, Optional[float]], a: Assessment) -> None:
+    """Work out NEWS2 and let it RAISE (never lower) the level.
+
+    [CHECK] How NEWS2 maps to our levels:
+      - total 7 or more (high)      -> URGENT
+      - total 5-6 (medium)          -> URGENT
+      - one measurement scored 3    -> PRIORITY
+    An incomplete score counts too: missing readings can only add points,
+    so "at least 5" is already medium risk.
+    """
+    r = p.readings
+    n = news2_score.score(
+        age=p.age,
+        pregnant=p.is_pregnant,
+        respiratory_rate=v["respiratory_rate"],
+        oxygen_pct=v["oxygen_pct"],
+        on_oxygen=r.on_oxygen,
+        bp_systolic=v["bp_systolic"],
+        pulse=v["pulse"],
+        consciousness=r.consciousness,
+        temperature_c=v["temperature_c"],
+        has_copd=any("copd" in c.lower() for c in p.condition_names),
+    )
+    a.news2 = n
+    if not n.applies:
+        return
+    at_least = "" if n.complete else "at least "
+    if n.risk in ("high", "medium"):
+        a.urgent(f"NEWS2 score {at_least}{n.total} ({n.risk} risk).")
+    elif n.risk == "low-medium":
+        names = [x["name"].lower() for x in n.parts if x["points"] == 3]
+        a.priority(f"NEWS2: a single measurement scored 3 ({', '.join(names)}).")
 
 
 def assess(p: Patient) -> Assessment:
@@ -275,6 +319,8 @@ def assess(p: Patient) -> Assessment:
     sbp, dbp = v["bp_systolic"], v["bp_diastolic"]
     pulse, temp = v["pulse"], v["temperature_c"]
     sugar, spo2 = v["blood_sugar_mmol"], v["oxygen_pct"]
+
+    _apply_news2(p, v, a)
 
     if p.is_child:
         a.notes.append(CHILD_NOTE)

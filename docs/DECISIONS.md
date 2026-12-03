@@ -209,3 +209,51 @@ after sign-up, or an email branded "Supabase", is not acceptable.
 Ironclad address; Supabase's built-in sender is limited to a few emails
 per hour and is meant for testing only.
 
+
+### D21. NEWS2 early-warning score added to the fixed safety rules (Stage 2a)
+**Decided by:** founder (Stage 2 plan), 2026-12-03. Limits await clinician sign-off.
+**What:** `engine/src/ironclad_engine/safety/news2.py` works out the
+National Early Warning Score 2 (Royal College of Physicians, 2017) from
+breathing rate, oxygen (SpO2 scale 1), extra oxygen, systolic BP, pulse,
+alertness (ACVPU) and temperature. Mapping to our levels [CHECK]:
+total 5 or more -> URGENT; one measurement scoring 3 -> PRIORITY. NEWS2
+can only raise the level, never lower it. If a measurement is missing,
+the score is shown as "at least N - INCOMPLETE" and never called low
+risk. Not used for under-16s or pregnancy (a note says which score to
+use instead). SpO2 scale 2 (COPD with a set target) is not applied
+automatically; a note is shown. The score is shown on the clinician
+page and passed to the AI, which may not recalculate or lower it.
+`RULES_VERSION` raised to `2026.12-draft3`. Breathing rate and alertness
+are now listed as missing readings when not given.
+**Why:** single limits miss patients who are moderately abnormal on
+several readings at once (e.g. pulse 115, breathing 22, temperature
+38.5 - each under the old limits, but NEWS2 5 = medium risk).
+**Still to check:** the RCP licence/attribution terms for using NEWS2 in
+a product (see D14); whether South Africa's SAEWS should be used instead
+or alongside - for the clinical advisor to decide.
+
+### D22. Everyone logs in; each account is a patient or a health worker
+**Decided by:** founder, 2026-12-03.
+**What:** the front door (`/`) is a log-in page. Creating an account
+requires choosing **Patient** or **Health worker**; accounts made before
+this choose once at their next log-in, and the choice cannot then be
+changed by the user. Patients get the patient screens; health workers
+are sent to `/clinic` (the clinician page, formerly `/`). The clinician
+page stays hidden until the server confirms a logged-in health worker,
+and `/api/check` (safety check + AI) refuses everyone else (401/403).
+The login is checked with Supabase on each request, not just read.
+The choice is stored in the Supabase account (`user_metadata.account_type`).
+**Important limit:** choosing "health worker" only changes the screens.
+It gives NO access to any patient's records: in the database a person
+becomes a clinician only when the founder or a clinic admin sets their
+role (0001, unchanged). Anyone can still sign up as a "health worker"
+and use the clinician calculator and AI; proof of registration (e.g.
+HPCSA / SANC number checked by an admin) is needed before real use.
+**Why:** the clinician page and the paid AI were open to anyone who had
+the address; everything is now behind an email login.
+**Update (same day, founder):** the front door now asks "I am a Patient /
+I am a Health worker" **every time** someone is logged out, before the
+log-in form. The choice is sent with the log-in and must match the
+account's type; if it does not, the log-in is refused with a message
+saying which type the account is, and the session is ended. Accounts
+made before account types keep the first choice made at log-in.

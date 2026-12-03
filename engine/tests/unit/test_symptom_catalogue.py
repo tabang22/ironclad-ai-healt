@@ -19,6 +19,8 @@ from ironclad_engine.safety.rules import assess
 
 import yaml
 
+from .helpers import as_health_worker
+
 
 def entry(**kw):
     base = {"id": "cough", "name": "Cough", "category": "respiratory",
@@ -176,6 +178,7 @@ class TestDangerSignsSurviveMatching(unittest.TestCase):
 
 class TestApi(unittest.TestCase):
     def setUp(self):
+        as_health_worker(self)
         self.client = TestClient(app)
 
     def test_symptom_list_endpoint(self):

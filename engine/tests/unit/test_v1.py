@@ -50,6 +50,9 @@ class FakeSupabase:
             return {"id": "user-1"}  # email confirmation on: no session
         if path == "/auth/v1/logout":
             return None
+        if path == "/auth/v1/user":  # who is logged in (a patient, in these tests)
+            return {"id": "user-1", "email": "pat@example.com",
+                    "user_metadata": {"account_type": "patient"}}
         assert token, "database calls must use the user's token"
         if path == "/rest/v1/patients":
             if method == "GET":
@@ -93,9 +96,10 @@ class V1Base(unittest.TestCase):
         self.addCleanup(p.stop)
         self.client = TestClient(app)
 
-    def login(self):
+    def login(self, account_type="patient"):
         res = self.client.post("/api/v1/auth/login", headers=H,
-                               json={"email": "pat@example.com", "password": "secret1"})
+                               json={"email": "pat@example.com", "password": "secret1",
+                                     "account_type": account_type})
         self.assertEqual(res.status_code, 200)
         return res
 
@@ -121,7 +125,8 @@ class TestPagesAndAuth(V1Base):
 
     def test_post_without_header_blocked(self):
         res = self.client.post("/api/v1/auth/login",
-                               json={"email": "pat@example.com", "password": "secret1"})
+                               json={"email": "pat@example.com", "password": "secret1",
+                                     "account_type": "patient"})
         self.assertEqual(res.status_code, 403)
 
     def test_me_requires_login(self):
@@ -138,13 +143,15 @@ class TestPagesAndAuth(V1Base):
 
     def test_wrong_password(self):
         res = self.client.post("/api/v1/auth/login", headers=H,
-                               json={"email": "pat@example.com", "password": "wrong-1"})
+                               json={"email": "pat@example.com", "password": "wrong-1",
+                                     "account_type": "patient"})
         self.assertEqual(res.status_code, 400)
         self.assertIn("Invalid login", res.json()["detail"])
 
     def test_signup_needing_email_confirmation(self):
         data = self.client.post("/api/v1/auth/signup", headers=H,
-                                json={"email": "new@example.com", "password": "secret1"}).json()
+                                json={"email": "new@example.com", "password": "secret1",
+                                      "account_type": "patient"}).json()
         self.assertFalse(data["logged_in"])
         self.assertIn("email", data["message"])
 
@@ -152,14 +159,16 @@ class TestPagesAndAuth(V1Base):
         # No PUBLIC_APP_URL (ignore this computer's own engine/.env setting)
         with patch.dict(os.environ, {"PUBLIC_APP_URL": ""}):
             self.client.post("/api/v1/auth/signup", headers=H,
-                             json={"email": "new@example.com", "password": "secret1"})
+                             json={"email": "new@example.com", "password": "secret1",
+                                      "account_type": "patient"})
         call = next(c for c in self.fake.calls if c[1] == "/auth/v1/signup")
         self.assertEqual(call[2]["redirect_to"], "http://testserver/app/confirmed")
 
     def test_signup_uses_public_app_url_when_set(self):
         with patch.dict(os.environ, {"PUBLIC_APP_URL": "https://app.example.org/"}):
             self.client.post("/api/v1/auth/signup", headers=H,
-                             json={"email": "new@example.com", "password": "secret1"})
+                             json={"email": "new@example.com", "password": "secret1",
+                                      "account_type": "patient"})
         call = next(c for c in self.fake.calls if c[1] == "/auth/v1/signup")
         self.assertEqual(call[2]["redirect_to"], "https://app.example.org/app/confirmed")
 
@@ -175,7 +184,7 @@ class TestPagesAndAuth(V1Base):
 
     def test_refresh_when_access_cookie_expired(self):
         self.login()
-        self.client.cookies.delete("ic_access", path="/api/v1")
+        self.client.cookies.delete("ic_access", path="/api")
         res = self.client.get("/api/v1/me")
         self.assertEqual(res.status_code, 200)
         self.assertIn(("POST", "/auth/v1/token", {"grant_type": "refresh_token"}), self.fake.calls)

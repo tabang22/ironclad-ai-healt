@@ -1,10 +1,14 @@
-// Ironclad Health V1 - patient app (register, profile, checks, history, trends).
+// Ironclad Health - front door (log in / create account, patient or health worker)
+// and the patient app (profile, checks, history, trends). Health workers are
+// sent on to /clinic.
 // Login tokens live in HttpOnly cookies set by the server; this script never sees them.
 "use strict";
 
 const $ = (sel) => document.querySelector(sel);
-const VIEWS = ["auth", "profile", "check", "result", "history"];
+const VIEWS = ["choose", "auth", "profile", "check", "result", "history"];
+const TYPE_NAMES = { patient: "Patient", health_worker: "Health worker" };
 let state = { profile: null };
+let chosenType = null;  // chosen on the front door before logging in
 
 // ------------------------------------------------------------ helpers
 function el(tag, opts = {}, children = []) {
@@ -58,7 +62,7 @@ async function api(method, path, body) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = typeof data.detail === "string" ? data.detail : "Please check the form and try again.";
-    if (res.status === 401) showView("auth");
+    if (res.status === 401) showView("choose");
     throw new ApiError(res.status, msg);
   }
   return data;
@@ -66,7 +70,7 @@ async function api(method, path, body) {
 
 function showView(name) {
   for (const v of VIEWS) $(`#view-${v}`).hidden = v !== name;
-  const loggedIn = name !== "auth";
+  const loggedIn = name !== "auth" && name !== "choose";
   $("#tabs").hidden = !loggedIn || !state.profile;
   $("#btn-logout").hidden = !loggedIn;
   for (const b of document.querySelectorAll("#tabs button")) {
@@ -85,11 +89,19 @@ async function start() {
     const me = await api("GET", "/api/v1/me");
     afterLogin(me);
   } catch {
-    showView("auth");
+    showView("choose");
   }
 }
 
 function afterLogin(me) {
+  if (me.account_type === "health_worker") {
+    window.location.replace("/clinic");
+    return;
+  }
+  if (!me.account_type) {
+    showView("choose");  // older session without a type: log in again and choose
+    return;
+  }
   state.profile = me.profile;
   if (!state.profile) {
     fillProfile(null);
@@ -100,7 +112,21 @@ function afterLogin(me) {
   }
 }
 
-// ------------------------------------------------------------ 1. auth
+// ------------------------------------------------------------ 1. choose, then log in
+for (const b of document.querySelectorAll("#view-choose [data-type]")) {
+  b.addEventListener("click", () => {
+    chosenType = b.dataset.type;
+    $("#auth-title").textContent = `${TYPE_NAMES[chosenType]}: log in or create account`;
+    showMsg("#auth-msg", "");
+    showView("auth");
+    authForm.elements.email.focus();
+  });
+}
+$("#btn-change-type").addEventListener("click", () => {
+  chosenType = null;
+  showView("choose");
+});
+
 const authForm = $("#auth-form");
 authForm.addEventListener("change", () => {
   const signup = authForm.elements.mode.value === "signup";
@@ -110,6 +136,10 @@ authForm.addEventListener("change", () => {
 authForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   showMsg("#auth-msg", "");
+  if (!chosenType) {
+    showView("choose");
+    return;
+  }
   const mode = authForm.elements.mode.value;
   const email = authForm.elements.email.value.trim();
   const password = authForm.elements.password.value;
@@ -120,7 +150,8 @@ authForm.addEventListener("submit", async (e) => {
   const btn = $("#btn-auth");
   btn.disabled = true;
   try {
-    const res = await api("POST", `/api/v1/auth/${mode}`, { email, password });
+    const res = await api("POST", `/api/v1/auth/${mode}`,
+      { email, password, account_type: chosenType });
     if (!res.logged_in) {
       showMsg("#auth-msg", res.message || "Please log in.");
       authForm.elements.mode.value = "login";
@@ -141,7 +172,8 @@ $("#btn-logout").addEventListener("click", async () => {
   state = { profile: null };
   $("#trends").replaceChildren();
   $("#history-list").replaceChildren();
-  showView("auth");
+  chosenType = null;
+  showView("choose");
 });
 
 // ------------------------------------------------------------ 2. profile

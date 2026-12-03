@@ -176,7 +176,7 @@ function buildPayload(useAi) {
       weight_kg: value("weight_kg"),
       respiratory_rate: value("respiratory_rate"),
       consciousness: value("consciousness"),
-      on_oxygen: value("on_oxygen") ? true : "",
+      on_oxygen: value("on_oxygen"),
     },
     symptoms: value("symptoms"),
     duration: value("duration"),
@@ -211,10 +211,47 @@ function renderSafety(safety, fileNumber) {
     box.appendChild(card("Measure again - these readings do not make sense",
       safety.reading_problems, "problems"));
   }
+  if (safety.news2) box.appendChild(news2Card(safety.news2));
   if (safety.notes.length) box.appendChild(card("Notes", safety.notes));
   if (safety.missing.length) {
     box.appendChild(card("Missing readings", [safety.missing.join(", ")]));
   }
+}
+
+// NEWS2 early-warning score: total, risk, and points for each measurement.
+function news2Card(n) {
+  const box = el("div", { className: "card news2" });
+  box.appendChild(el("h2", { text: "Early-warning score (NEWS2)" }));
+  if (!n.applies) {
+    box.appendChild(list(n.notes));
+    return box;
+  }
+  const risk = n.risk || "unknown";
+  const headline = n.complete
+    ? `Score ${n.total} - ${risk} risk`
+    : `Score at least ${n.total} - INCOMPLETE`;
+  box.appendChild(el("p", { className: `news2-total news2-${risk}`, text: headline }));
+  if (n.response) box.appendChild(el("p", { text: n.response }));
+  if (!n.complete) {
+    box.appendChild(el("p", { className: "news2-warn",
+      text: `Missing: ${n.missing.join(", ")}. Do not treat this as low risk - ` +
+            "measure these and check again." }));
+  }
+  const rows = n.parts.map((p) => el("tr", { className: p.points === 3 ? "news2-three" : "" }, [
+    el("td", { text: p.name }),
+    el("td", { text: p.value == null ? "not measured" : String(p.value) }),
+    el("td", { text: p.points == null ? "-" : String(p.points) }),
+  ]));
+  box.appendChild(el("table", { className: "news2-table" }, [
+    el("thead", {}, [el("tr", {}, [
+      el("th", { text: "Measurement" }), el("th", { text: "Value" }), el("th", { text: "Points" }),
+    ])]),
+    el("tbody", {}, rows),
+  ]));
+  if (n.notes.length) box.appendChild(list(n.notes));
+  box.appendChild(el("p", { className: "muted small",
+    text: `Source: ${n.source}. Draft - limits not yet signed off by a clinician.` }));
+  return box;
 }
 
 function renderAi(ai) {
@@ -258,10 +295,14 @@ async function runCheck(useAi) {
   try {
     const res = await fetch("/api/check", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Ironclad": "1" },
       body: JSON.stringify(payload),
       cache: "no-store",
     });
+    if (res.status === 401 || res.status === 403) {
+      window.location.replace("/");  // logged out, or not a health worker
+      return;
+    }
     const data = await res.json();
     if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The server could not read the form.");
     renderSafety(data.safety, payload.file_number);
@@ -296,10 +337,38 @@ $("#new-patient").addEventListener("click", () => {
   form.elements.file_number.focus();
 });
 
+// ------------------------------------------------------------ login
+// Only logged-in health workers may use this page. Anyone else is sent to
+// the front door. (The server also refuses /api/check to anyone else.)
+async function requireHealthWorker() {
+  try {
+    const res = await fetch("/api/v1/me", { cache: "no-store" });
+    if (!res.ok) throw new Error("not logged in");
+    const me = await res.json();
+    if (me.account_type !== "health_worker") throw new Error("not a health worker");
+    $("#who").textContent = me.email || "";
+    $("#clinic-main").hidden = false;
+    return true;
+  } catch {
+    window.location.replace("/");
+    return false;
+  }
+}
+
+$("#btn-logout").addEventListener("click", async () => {
+  try {
+    await fetch("/api/v1/auth/logout", { method: "POST", headers: { "X-Ironclad": "1" } });
+  } catch { /* the front door will ask to log in anyway */ }
+  window.location.replace("/");
+});
+
 // ------------------------------------------------------------ start
-updatePregnancy();
-loadStatus();
-loadSymptoms();
+requireHealthWorker().then((ok) => {
+  if (!ok) return;
+  updatePregnancy();
+  loadStatus();
+  loadSymptoms();
+});
 
 if ("serviceWorker" in navigator) {
   // Works on localhost and HTTPS. On plain http://192.168.x.x it is skipped.

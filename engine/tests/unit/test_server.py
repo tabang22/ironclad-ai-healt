@@ -6,6 +6,8 @@ from fastapi.testclient import TestClient
 
 from ironclad_engine.api.server import app
 
+from .helpers import as_health_worker
+
 client = TestClient(app)
 
 URGENT_PATIENT = {
@@ -18,11 +20,17 @@ URGENT_PATIENT = {
 
 
 class TestPages(unittest.TestCase):
-    def test_index(self):
+    def test_front_door(self):
         res = client.get("/")
         self.assertEqual(res.status_code, 200)
-        self.assertIn("IRONCLAD AI HEALTH", res.text)
+        self.assertIn('data-type="health_worker"', res.text)  # patient / health worker choice first
         self.assertIn("Content-Security-Policy", res.headers)
+
+    def test_clinic_page(self):
+        res = client.get("/clinic")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("IRONCLAD AI HEALTH", res.text)
+        self.assertIn('id="clinic-main" hidden', res.text)  # hidden until login checked
 
     def test_static_and_pwa_files(self):
         for path in ["/static/app.js", "/static/styles.css", "/static/icon.svg",
@@ -37,6 +45,9 @@ class TestPages(unittest.TestCase):
 
 
 class TestCheck(unittest.TestCase):
+    def setUp(self):
+        as_health_worker(self)
+
     def test_safety_only(self):
         res = client.post("/api/check", json={**URGENT_PATIENT, "use_ai": False})
         self.assertEqual(res.status_code, 200)

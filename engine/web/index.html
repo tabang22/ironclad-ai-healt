@@ -21,10 +21,15 @@
         <p class="tagline">Clinical support. The doctor decides.</p>
       </div>
     </div>
-    <span id="ai-status" class="pill pill-muted">Checking…</span>
+    <div class="topbar-right">
+      <span id="who" class="who"></span>
+      <span id="ai-status" class="pill pill-muted">Checking…</span>
+      <button type="button" id="btn-logout" class="pill pill-muted">Log out</button>
+    </div>
   </header>
 
-  <main>
+  <!-- Hidden until the server confirms this is a logged-in health worker. -->
+  <main id="clinic-main" hidden>
     <p class="test-warning" role="note">
       <strong>Test version.</strong> Limits are not yet approved by a doctor.
       Use made-up patients only.
@@ -119,8 +124,12 @@
             </select>
           </label>
         </div>
-        <label class="check">
-          <input name="on_oxygen" type="checkbox"> Receiving extra oxygen
+        <label>Extra oxygen
+          <select name="on_oxygen">
+            <option value="">Not stated</option>
+            <option value="no">No - breathing room air</option>
+            <option value="yes">Yes - receiving extra oxygen</option>
+          </select>
         </label>
         <label>Weight (kg)
           <input name="weight_kg" type="text" inputmode="decimal" maxlength="5">

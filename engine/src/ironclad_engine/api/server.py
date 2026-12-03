@@ -14,7 +14,7 @@ import os
 import socket
 from typing import Any
 
-from fastapi import Body, FastAPI, HTTPException, Request
+from fastapi import Body, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -64,11 +64,14 @@ def symptoms() -> dict[str, Any]:
 
 
 @app.post("/api/check")
-def check(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+def check(request: Request, response: Response,
+          payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
     """Run the safety check, then (optionally) ask the AI.
 
-    Body: the same JSON as a patient file, plus "use_ai": true/false.
+    Only for logged-in health workers. Body: the same JSON as a patient
+    file, plus "use_ai": true/false.
     """
+    v1_api.require_health_worker(request, response)
     use_ai = bool(payload.pop("use_ai", True))
     try:
         patient = prepare_patient(payload)
@@ -104,7 +107,15 @@ def manifest() -> FileResponse:
 
 
 @app.get("/", include_in_schema=False)
-def index() -> FileResponse:
+def start_page() -> FileResponse:
+    """Front door: log in or create an account (patient or health worker)."""
+    return FileResponse(WEB_DIR / "app.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/clinic", include_in_schema=False)
+def clinic_page() -> FileResponse:
+    """Health worker page. The page sends people who are not logged-in
+    health workers back to the front door, and /api/check refuses them."""
     return FileResponse(WEB_DIR / "index.html", headers={"Cache-Control": "no-cache"})
 
 
@@ -116,7 +127,7 @@ def email_confirmed() -> FileResponse:
 
 @app.get("/app", include_in_schema=False)
 def patient_app() -> FileResponse:
-    """V1 patient app: register, profile, checks, history and trends."""
+    """Same page as "/" (kept so older links still work)."""
     return FileResponse(WEB_DIR / "app.html", headers={"Cache-Control": "no-cache"})
 
 
@@ -145,14 +156,14 @@ def main() -> None:
 
     host = "0.0.0.0" if args.lan else "127.0.0.1"
     print(f"\n  {APP_NAME}")
-    print(f"  Patient app (V1):       http://localhost:{args.port}/app")
-    print(f"  Clinician page:         http://localhost:{args.port}")
+    print(f"  Log in (everyone):      http://localhost:{args.port}")
+    print(f"  Health worker page:     http://localhost:{args.port}/clinic (after logging in)")
     if args.lan:
         print(f"  Open on a phone (same Wi-Fi):  http://{_lan_ip()}:{args.port}")
         print("  WARNING: anyone on this Wi-Fi can open the app. Use only on a")
         print("  trusted clinic network, and only with made-up test patients.")
     if not v1_api.sb.configured():
-        print("  NOTE: Supabase is not set up (engine/.env) - the patient app cannot log in.")
+        print("  NOTE: Supabase is not set up (engine/.env) - nobody can log in.")
     if not _ai_configured():
         print("  NOTE: ANTHROPIC_API_KEY is not set - only the safety check will work.")
     print("  Press Ctrl+C to stop.\n")
