@@ -22,7 +22,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from ironclad_engine.api import supabase_rest as sb
-from ironclad_engine.models.patient import patient_from_dict
+from ironclad_engine.intake import prepare_patient
 from ironclad_engine.safety.rules import RULES_VERSION, assess
 
 ACCESS_COOKIE = "ic_access"
@@ -233,7 +233,7 @@ def new_check(request: Request, response: Response,
         "medicines": profile.get("medicines") or [],
     }
     try:
-        patient = patient_from_dict(data)
+        patient = prepare_patient(data)
     except (ValueError, TypeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 

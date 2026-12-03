@@ -1,0 +1,200 @@
+# IRONCLAD HEALTH - SYMPTOM LIST (the "menu" of symptoms)
+#
+# One official entry per symptom, so "tummy ache", "stomach pain" and
+# "abdominal pain" are all understood as the same thing.
+#
+# !!! DRAFT. A CLINICIAN MUST REVIEW EVERY ENTRY BEFORE REAL USE. !!!
+#
+# Each entry:
+#   id            Permanent code. Lower case, words joined by "-".
+#                 Never change it once used: saved records point to it.
+#   name          Official name shown to health workers.
+#   category      Body system, used to group the menu.
+#   also_called   Other words people use. Each may belong to ONE symptom only.
+#   details       Which follow-up questions to ask. Any of:
+#                   site      - where on the body
+#                   duration  - for how long
+#                   severity  - mild / moderate / severe
+#                   onset     - sudden or gradual
+#   site_options  (optional) Choices for "where", if "site" is asked.
+#   also_ask_about (optional) Other symptoms worth asking about when this
+#                 one is present. Answers (present OR absent) help rule
+#                 possibilities in or out later. Must be ids in this file.
+#   status        draft -> clinician-reviewed -> approved
+#
+# The automatic checker (engine/src/ironclad_engine/intake/catalogue.py)
+# refuses this file if any rule above is broken. Run the tests after
+# every change.
+
+version: "2026.12-draft1"
+
+symptoms:
+
+  # ---------------------------------------------------------- general
+  - id: fever
+    name: Fever
+    category: general
+    also_called: [high temperature, feeling hot, feverish, hot body]
+    details: [duration, onset]
+    also_ask_about: [chills, night-sweats, headache, cough, rash, painful-urination]
+    status: draft
+
+  - id: chills
+    name: Chills or shivering
+    category: general
+    also_called: [shivering, rigors, shaking chills, feeling cold]
+    details: [duration]
+    also_ask_about: [fever]
+    status: draft
+
+  - id: night-sweats
+    name: Night sweats
+    category: general
+    also_called: [sweating at night, drenching sweats]
+    details: [duration]
+    also_ask_about: [fever, weight-loss, cough]
+    status: draft
+
+  - id: weight-loss
+    name: Unintended weight loss
+    category: general
+    also_called: [losing weight, weight loss, clothes getting loose]
+    details: [duration]
+    also_ask_about: [night-sweats, cough, fever, diarrhoea]
+    status: draft
+
+  - id: tiredness
+    name: Tiredness or weakness
+    category: general
+    also_called: [fatigue, tired, no energy, weakness all over]
+    details: [duration, severity]
+    status: draft
+
+  # ------------------------------------------------------ respiratory
+  - id: cough
+    name: Cough
+    category: respiratory
+    also_called: [coughing]
+    details: [duration, severity]
+    also_ask_about: [coughing-blood, shortness-of-breath, fever, night-sweats, chest-pain]
+    status: draft
+
+  - id: coughing-blood
+    name: Coughing blood
+    category: respiratory
+    also_called: [coughing up blood, blood in sputum, blood when coughing]
+    details: [duration]
+    also_ask_about: [cough, weight-loss, night-sweats]
+    status: draft
+
+  - id: shortness-of-breath
+    name: Shortness of breath
+    category: respiratory
+    also_called: [breathlessness, difficulty breathing, can't breathe, struggling to breathe]
+    details: [duration, severity, onset]
+    also_ask_about: [cough, chest-pain, fever]
+    status: draft
+
+  - id: chest-pain
+    name: Chest pain
+    category: respiratory
+    also_called: [pain in the chest, chest tightness, sore chest]
+    details: [site, duration, severity, onset]
+    site_options: [centre, left side, right side, whole chest]
+    also_ask_about: [shortness-of-breath, cough, fever]
+    status: draft
+
+  - id: sore-throat
+    name: Sore throat
+    category: respiratory
+    also_called: [throat pain, painful throat, pain when swallowing]
+    details: [duration, severity]
+    also_ask_about: [fever, cough]
+    status: draft
+
+  # ------------------------------------------------- gastrointestinal
+  - id: abdominal-pain
+    name: Abdominal pain
+    category: gastrointestinal
+    also_called: [stomach pain, stomach ache, tummy ache, tummy pain, belly pain, sore stomach]
+    details: [site, duration, severity, onset]
+    site_options: [upper right, upper middle, upper left, around the navel, lower right, lower middle, lower left, whole abdomen]
+    also_ask_about: [vomiting, diarrhoea, fever, blood-in-stool, painful-urination]
+    status: draft
+
+  - id: vomiting
+    name: Vomiting
+    category: gastrointestinal
+    also_called: [throwing up, being sick, vomit]
+    details: [duration, severity]
+    also_ask_about: [abdominal-pain, diarrhoea, fever, headache]
+    status: draft
+
+  - id: diarrhoea
+    name: Diarrhoea
+    category: gastrointestinal
+    also_called: [diarrhea, runny stomach, running stomach, runny tummy, loose stools, watery stools, runny stools]
+    details: [duration, severity]
+    also_ask_about: [blood-in-stool, vomiting, abdominal-pain, fever]
+    status: draft
+
+  - id: blood-in-stool
+    name: Blood in stool
+    category: gastrointestinal
+    also_called: [bloody stool, bloody diarrhoea, blood in poo, black stool]
+    details: [duration]
+    also_ask_about: [diarrhoea, abdominal-pain]
+    status: draft
+
+  # ---------------------------------------------------- neurological
+  - id: headache
+    name: Headache
+    category: neurological
+    also_called: [head pain, sore head, head ache]
+    details: [site, duration, severity, onset]
+    site_options: [front, back, one side, whole head]
+    also_ask_about: [fever, stiff-neck, confusion, vomiting]
+    status: draft
+
+  - id: stiff-neck
+    name: Stiff neck
+    category: neurological
+    also_called: [neck stiffness, painful neck, cannot bend neck]
+    details: [duration]
+    also_ask_about: [headache, fever, confusion]
+    status: draft
+
+  - id: confusion
+    name: Confusion
+    category: neurological
+    also_called: [confused, disorientated, not making sense, behaving strangely]
+    details: [duration, onset]
+    also_ask_about: [fever, headache, stiff-neck]
+    status: draft
+
+  # ------------------------------------------------------- urinary
+  - id: painful-urination
+    name: Pain or burning when passing urine
+    category: urinary
+    also_called: [burning urine, painful urination, burning when peeing, sore when urinating]
+    details: [duration, severity]
+    also_ask_about: [fever, abdominal-pain, frequent-urination]
+    status: draft
+
+  - id: frequent-urination
+    name: Passing urine often
+    category: urinary
+    also_called: [frequent urination, peeing a lot, going to the toilet often]
+    details: [duration]
+    also_ask_about: [painful-urination, fever]
+    status: draft
+
+  # ---------------------------------------------------------- skin
+  - id: rash
+    name: Rash
+    category: skin
+    also_called: [skin rash, spots on skin, red spots]
+    details: [site, duration, onset]
+    site_options: [face, chest or back, arms, legs, whole body]
+    also_ask_about: [fever, headache]
+    status: draft

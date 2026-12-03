@@ -166,6 +166,24 @@ structured symptom and examination finding marked present. Reduced
 alertness is passed on as "confusion" or "very drowsy". Breathing rate
 is recorded and sent to Claude, but is not scored until Stage 2.
 
+### Symptom list (Stage 1b)
+
+The official list of symptoms lives in
+[../knowledge/findings/symptoms.yaml](../knowledge/findings/symptoms.yaml)
+(a draft, for clinician review). Each symptom has a permanent `id`, an
+official name, other words people use ("tummy ache"), and which
+follow-up questions to ask.
+
+- Every structured symptom is matched to the list: "tummy ache" is
+  saved as **Abdominal pain** (`abdominal-pain`), and the original words
+  are kept in `entered_as` so the safety rules still see them.
+- Symptoms not in the list are kept exactly as typed.
+- `GET /api/symptoms` returns the list (the web page and, later, the
+  phone app use it to show the symptom menu).
+- The checker in `src/ironclad_engine/intake/catalogue.py` refuses the
+  file if it has mistakes (duplicate words, links to unknown symptoms,
+  missing fields). The tests run it on every change.
+
 ## Privacy
 
 - There is no field for the patient's name or SA ID number. Do not type

@@ -10,10 +10,10 @@ How the stages fit together technically is explained in
 | # | Stage | What you'll have at the end | Status |
 |---|---|---|---|
 | 0 | **Restore and reorganise** | Old engine back from history in the new folder layout, all 61 tests passing, automatic testing on GitHub, docs updated. Nothing is rewritten, only moved. | Done (2026-12-03) |
-| 1 | **Richer patient record** | Structured symptoms, history, medicines, allergies, examination findings. Database tables added (migration 0002) with security rules. | In progress: 1a done |
+| 1 | **Richer patient record** | Structured symptoms, history, medicines, allergies, examination findings. Database tables added (migration 0002) with security rules. | In progress: 1a, 1b done |
 | 2 | **Stronger safety layer** | Combination danger rules, early-warning scores, trends over time. Every limit listed for clinician sign-off. | Not started |
-| 3 | **Knowledge base v0** | The format, the automatic checker and the source register. First 20–40 conditions for one clinical area (see "Open questions"), drafted from the Standard Treatment Guidelines and reviewed by a clinician. | Not started |
-| 4 | **Differential engine v0** | Ranked possibilities with supporting and contradicting evidence, missing information and must-not-miss flags, with no AI yet. Clinical case library started. | Not started |
+| 3 | **Knowledge base v0** | The format, the automatic checker and the source register. First 20–40 conditions for **fever and infections** (decision D17), drafted from the Standard Treatment Guidelines and reviewed by a clinician. | Not started |
+| 4 | **Differential engine v0** | Possible infections worked out from symptoms + readings together: ranked possibilities with supporting and contradicting evidence, missing information and must-not-miss flags, with no AI yet. Clinical case library started. | Not started |
 | 5 | **Claude reasoning layer** | Structured AI answers, checks on those answers, audit records, AI test runs | Not started |
 | 6 | **Mobile app: health workers** | Log in, patient list, intake, results screen, alerts | Not started |
 | 7 | **Mobile app: patients** | Self-entry of readings and symptoms, simple guidance, emergency numbers (no disease list, per D4) | Not started |
@@ -40,14 +40,16 @@ screens are involved.
 | 9 | `supabase/`, `docs/`, hosting |
 | 10–11 | `engine/tests/cases/`, `knowledge/`, `mobile/` |
 
+## Answered questions
+
+- **Who sees possible conditions?** Health workers only; patients get
+  the danger level and guidance (D4 kept, confirmed in D17,
+  2026-12-03).
+- **First clinical area?** Fever and infections (D17, 2026-12-03).
+  Roadmap order kept: built in Stages 3–4.
+
 ## Open questions (founder to decide)
 
-1. **Patients and the possible-conditions list:** keep decision D4
-   (only health workers see possible conditions)? *Recommended: yes.*
-   Needed before Stage 7.
-2. **First clinical area for the knowledge base:** adult fever and
-   infections, acute abdominal and gastro complaints, or maternal
-   health? *Recommended: fever and infections.* Needed before Stage 3.
-3. **Clinical advisor:** a doctor or clinical nurse practitioner to
+1. **Clinical advisor:** a doctor or clinical nurse practitioner to
    review rules and knowledge-base entries. Needed before Stage 2 limits
    can be approved, and before any real patient.

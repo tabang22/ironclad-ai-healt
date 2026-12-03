@@ -19,7 +19,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from ironclad_engine.ai import assistant
-from ironclad_engine.models.patient import patient_from_dict
+from ironclad_engine.intake import prepare_patient
+from ironclad_engine.intake.catalogue import default_catalogue
 from ironclad_engine.safety.rules import assess
 from ironclad_engine.api import v1_api
 from ironclad_engine.paths import WEB_DIR
@@ -56,6 +57,12 @@ def health() -> dict[str, Any]:
     return {"ok": True, "ai_configured": _ai_configured(), "model": assistant.MODEL}
 
 
+@app.get("/api/symptoms")
+def symptoms() -> dict[str, Any]:
+    """The official symptom list (the "menu" the app shows). DRAFT until reviewed."""
+    return default_catalogue().to_dict()
+
+
 @app.post("/api/check")
 def check(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
     """Run the safety check, then (optionally) ask the AI.
@@ -64,7 +71,7 @@ def check(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
     """
     use_ai = bool(payload.pop("use_ai", True))
     try:
-        patient = patient_from_dict(payload)
+        patient = prepare_patient(payload)
     except (ValueError, TypeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 

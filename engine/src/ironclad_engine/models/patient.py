@@ -64,7 +64,8 @@ class Symptom:
     severity: Optional[str] = None         # one of SEVERITIES
     onset: Optional[str] = None            # e.g. "sudden", "gradual"
     notes: Optional[str] = None
-    code: Optional[str] = None             # id from the symptom list (Stage 1b)
+    code: Optional[str] = None             # id from the symptom list (knowledge/findings/symptoms.yaml)
+    entered_as: Optional[str] = None       # the words originally typed, if the list renamed it
 
 
 @dataclass
@@ -149,6 +150,10 @@ class Patient:
                 continue
             parts.append(f"{item.site} {item.name}" if item.site else item.name)
             parts.append(item.name)
+            # Keep the nurse's own words too, in case they hold a danger word.
+            entered = getattr(item, "entered_as", None)
+            if entered:
+                parts.append(entered)
         # [CHECK] Reduced alertness is passed on as the matching danger
         # words, so the existing combination rules (e.g. confusion with
         # high blood sugar) also fire when it is entered as a reading.
@@ -271,7 +276,8 @@ def _items(value: Any, what: str, allowed_keys: set[str], main_key: str) -> list
 
 
 def _symptoms(value: Any) -> list[Symptom]:
-    keys = {"name", "present", "site", "duration_days", "severity", "onset", "notes", "code"}
+    keys = {"name", "present", "site", "duration_days", "severity", "onset", "notes", "code",
+            "entered_as"}
     out = []
     for d in _items(value, "structured_symptoms", keys, "name"):
         present = _bool(d.get("present"))
@@ -284,6 +290,7 @@ def _symptoms(value: Any) -> list[Symptom]:
             onset=_text(d.get("onset")),
             notes=_text(d.get("notes")),
             code=_text(d.get("code")),
+            entered_as=_text(d.get("entered_as")),
         ))
     return out
 

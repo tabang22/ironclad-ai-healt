@@ -11,3 +11,4 @@ PROMPTS_DIR = ENGINE_DIR / "prompts"              # instructions for Claude
 WEB_DIR = ENGINE_DIR / "web"                      # old web pages (legacy)
 EXAMPLES_DIR = ENGINE_DIR / "examples"            # made-up test patients
 ENV_FILE = ENGINE_DIR / ".env"                    # local secrets (never uploaded)
+KNOWLEDGE_DIR = ENGINE_DIR.parent / "knowledge"   # medical knowledge base (project root)

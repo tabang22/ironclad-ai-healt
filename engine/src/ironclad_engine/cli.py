@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import sys
 
+from ironclad_engine.intake import apply_catalogue, prepare_patient
 from ironclad_engine.models.patient import Patient, load_patient, patient_from_dict
 from ironclad_engine.safety.rules import assess
 
@@ -63,7 +64,7 @@ def interactive_patient() -> Patient:
     data["duration"] = ask("For how long")
     data["conditions"] = ask("Known conditions (comma separated)")
     data["medicines"] = ask("Current medicines (comma separated)")
-    return patient_from_dict(data)
+    return prepare_patient(data)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -83,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
         patient = interactive_patient()
     elif args.patient_file:
         try:
-            patient = load_patient(args.patient_file)
+            patient = apply_catalogue(load_patient(args.patient_file))
         except (OSError, ValueError) as exc:
             print(f"Could not read patient file: {exc}")
             return 2

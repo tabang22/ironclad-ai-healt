@@ -1,6 +1,6 @@
 # Medical knowledge base
 
-**Status: planned (Stage 3). Empty on purpose.**
+**Status: the symptom list exists (Stage 1b, draft). Conditions and sources come in Stage 3.**
 
 This folder will hold Ironclad Health's structured medical knowledge:
 conditions, the symptoms and findings linked to them, risk factors,
@@ -11,7 +11,7 @@ Planned layout:
 | Folder | What goes in it |
 |---|---|
 | `conditions/` | One file per condition (disease, infection, etc.) |
-| `findings/` | One shared dictionary of symptoms, signs and reading patterns |
+| `findings/` | One shared dictionary of symptoms, signs and reading patterns. **Exists:** [`findings/symptoms.yaml`](findings/symptoms.yaml), 20 draft symptoms focused on fever and infections |
 | `sources/` | Every reference: title, publisher, edition, date, licence, link |
 
 Rules that will apply from the first entry:

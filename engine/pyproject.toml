@@ -21,6 +21,7 @@ dependencies = [
     "fastapi>=0.110",   # the engine's web interface
     "uvicorn>=0.29",    # runs the FastAPI server
     "httpx>=0.27",      # talks to Supabase; also used by tests
+    "pyyaml>=6.0",      # reads the knowledge files (symptom list etc.)
 ]
 
 [project.scripts]

@@ -104,6 +104,24 @@
         <label class="check">
           <input name="blood_sugar_hi" type="checkbox"> Sugar meter shows "HI"
         </label>
+        <div class="row">
+          <label>Breathing rate (breaths/min)
+            <input name="respiratory_rate" type="text" inputmode="numeric" maxlength="3">
+          </label>
+          <label>Alertness
+            <select name="consciousness">
+              <option value="">Not checked</option>
+              <option value="alert">Alert</option>
+              <option value="new confusion">New confusion</option>
+              <option value="voice">Responds to voice only</option>
+              <option value="pain">Responds to pain only</option>
+              <option value="unresponsive">Unresponsive</option>
+            </select>
+          </label>
+        </div>
+        <label class="check">
+          <input name="on_oxygen" type="checkbox"> Receiving extra oxygen
+        </label>
         <label>Weight (kg)
           <input name="weight_kg" type="text" inputmode="decimal" maxlength="5">
         </label>
@@ -111,7 +129,13 @@
 
       <fieldset class="card">
         <legend>Symptoms</legend>
-        <label>What the patient feels
+        <p class="hint">Mark each symptom you asked about. "No" (asked, and the
+          patient does not have it) also helps. The list is a DRAFT until a
+          clinician reviews it.</p>
+        <div id="symptom-picker" class="symptom-picker">
+          <p class="hint">Loading symptom list...</p>
+        </div>
+        <label>Anything else the patient feels <span class="hint">(free text)</span>
           <textarea name="symptoms" rows="3" maxlength="1000"
             placeholder="e.g. headache, blurred vision, no chest pain"></textarea>
         </label>
@@ -127,6 +151,12 @@
         </label>
         <label>Current medicines <span class="hint">(comma separated)</span>
           <input name="medicines" type="text" maxlength="300">
+        </label>
+        <label>Allergies <span class="hint">(comma separated)</span>
+          <input name="allergies" type="text" maxlength="300" placeholder="e.g. penicillin">
+        </label>
+        <label class="check">
+          <input name="no_known_allergies" type="checkbox"> Asked: no known allergies
         </label>
       </fieldset>
 

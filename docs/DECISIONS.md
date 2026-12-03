@@ -139,3 +139,34 @@ rules.
 **Needs clinician check:** the alertness-to-danger-word mapping (marked
 `[CHECK]` in `models/patient.py`). Breathing rate is not scored until
 Stage 2.
+
+### D17. Infection possibilities from symptoms + readings are a core feature
+**Decided by:** founder, 2026-12-03.
+**What:** the engine will work out possible infections by looking at
+symptoms, readings, examination findings and history **together**
+(for example fever + fast breathing + cough + low oxygen), and rank
+them with the evidence for and against each. **Fever and infections**
+is the first clinical area of the knowledge base.
+**Who sees it:** health workers only. Patients get the danger level,
+what to do and emergency numbers (D4 kept).
+**When:** roadmap order kept: symptom list (1b) and the rest of Stage 1,
+stronger safety layer (Stage 2), then the infection knowledge base
+(Stage 3) and the ranking engine (Stage 4).
+**Why:** this is the heart of the founder's vision. Building the symptom
+list and safety layer first means infection matching is built on solid,
+structured data instead of being reworked later.
+
+### D18. One official symptom list, shared by intake and the knowledge base
+**Decided by:** founder, 2026-12-03 (Stage 1b).
+**What:** symptoms are defined once in `knowledge/findings/symptoms.yaml`
+(YAML: plain text a clinician can read). Each has a permanent id, an
+official name, the other words people use, follow-up questions, and
+related symptoms worth asking about. What a nurse types is matched to
+it; the original words are kept. 20 starter symptoms, focused on fever
+and infections, all marked **draft**. The web page shows them as a
+Yes / No / not-asked picker.
+**Why:** infection matching (Stages 3–4) needs "tummy ache" and
+"abdominal pain" to be the same thing. Keeping the original words means
+renaming can never hide a danger sign from the safety rules.
+**New tool:** PyYAML (reads the YAML files).
+
