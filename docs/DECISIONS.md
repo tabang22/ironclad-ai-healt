@@ -257,3 +257,45 @@ log-in form. The choice is sent with the log-in and must match the
 account's type; if it does not, the log-in is refused with a message
 saying which type the account is, and the session is ended. Accounts
 made before account types keep the first choice made at log-in.
+
+### D23. Dangerous combinations for fever and infections (Stage 2b)
+**Decided by:** founder (Stage 2 plan; first clinical area fever and
+infections), 2026-12-03. Patterns and limits await clinician sign-off.
+**What:** `engine/src/ironclad_engine/safety/combinations.py` looks for
+signs that are dangerous together, each taken from a published tool:
+1. **Possible meningitis** - fever + stiff neck, or fever + reduced
+   alertness + headache or rash -> URGENT (NICE NG240, 2024; for
+   children WHO IMCI 2014, "very severe febrile disease").
+2. **qSOFA** - with a sign of infection, 2 or more of: breathing 22+,
+   reduced alertness, systolic BP 100 or lower -> URGENT (Sepsis-3,
+   Singer et al., JAMA 2016).
+3. **CRB-65** - cough or breathing symptoms with fever: confusion,
+   breathing 30+, low BP (systolic under 90 or diastolic 60 or lower),
+   age 65+. 3-4 -> URGENT, 1-2 -> PRIORITY, 0 -> shown only (Lim et al.,
+   Thorax 2003; BTS 2009).
+4. **TB symptom screen** - cough, fever, night sweats, weight loss:
+   shown as "test for TB"; does not change the level (WHO 2021 Module 2;
+   SA national TB guidelines).
+Patterns can only raise the level. Missing readings are shown as "at
+least" / "not measured". Children get pattern 1 only. New words are
+recognised for fever, chills, stiff neck, rash, cough, coughing blood,
+night sweats, weight loss and painful urination; on their own they do
+not change the level. The health worker page shows a "Danger patterns"
+card with the source of each; patients get the warning level and
+reasons but not the pattern list or NEWS2 table (D4).
+`RULES_VERSION` raised to `2026.12-draft4`.
+**Why:** single limits miss people who are dangerously ill from a
+combination (e.g. urine infection with breathing 22 and systolic 100 -
+each under the old limits, but qSOFA 2).
+**For the clinical advisor:** whether the TB screen should raise the
+level to PRIORITY; whether the SA guidelines (e.g. Adult Primary Care,
+APC) should replace any of these sources.
+**Update (same day, founder):** every pattern must clearly state the
+related infection(s), how urgent it is, and what to do. Each now shows
+"Could be" (e.g. bacterial meningitis or meningococcal disease; sepsis
+starting from a urine infection / chest infection / meningitis / unknown
+source; community-acquired pneumonia; tuberculosis of the lungs),
+"Urgency" (URGENT, PRIORITY, TB TEST or ASSESS, each with its meaning),
+"Found" and "Action". Pattern 4 is named "TB check needed" with urgency
+TB TEST (test at this visit). Patterns are listed most urgent first.
+Infection names are taken from the same sources and are marked [CHECK].

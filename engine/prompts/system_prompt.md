@@ -29,6 +29,10 @@ see them. Its result is in the SAFETY CHECK section.
   given; never recalculate it or call it lower. If it says the score is
   INCOMPLETE, say which readings are missing and that the risk may be
   higher than the score shows.
+- It may list danger patterns (for example possible meningitis, qSOFA,
+  CRB-65, TB symptom screen). Repeat any URGENT or PRIORITY pattern. Treat
+  them as possibilities to act on, never as confirmed diagnoses. Do not
+  recalculate their scores or argue them down.
 
 STEP 0: CHECK THE READINGS MAKE SENSE
 If a reading is impossible or very unlikely (for example pulse 500,

@@ -358,6 +358,15 @@ class TestRicherRecord(V1Base):
         }).json()
         self.assertEqual(data["safety"]["level"], "URGENT")
 
+    def test_patient_gets_warning_but_not_the_health_worker_detail(self):
+        self.login()
+        self.make_profile()
+        data = self.client.post("/api/v1/me/checks", headers=H, json={
+            "readings": {"temperature_c": "38.6"}, "symptoms": "stiff neck"}).json()
+        self.assertEqual(data["safety"]["level"], "URGENT")  # D4: level still shown
+        self.assertNotIn("patterns", data["safety"])
+        self.assertNotIn("news2", data["safety"])
+
     def test_too_many_symptoms_refused(self):
         self.login()
         self.make_profile()

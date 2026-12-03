@@ -16,10 +16,11 @@ from typing import Optional
 
 from ..models.patient import Patient
 from . import news2 as news2_score
+from .combinations import Pattern, find_patterns
 
 # Increase when any limit or rule changes. Stored with every saved
 # assessment (see docs/SAFETY.md).
-RULES_VERSION = "2026.12-draft3"  # draft3: NEWS2 early-warning score added (see safety/news2.py)
+RULES_VERSION = "2026.12-draft4"  # draft4: dangerous combinations (safety/combinations.py)
 
 URGENT_BANNER ="URGENT: See this patient now. Think about sending to hospital."
 PRIORITY_BANNER = "PRIORITY: The doctor should see this patient today."
@@ -126,6 +127,21 @@ SIGN_PATTERNS: dict[str, list[str]] = {
         r"unable to (drink|breastfeed|feed)", r"not (drinking|breastfeeding|feeding)",
         r"refus(es|ing) (to )?(drink|feed|breastfeed)",
     ],
+    # Stage 2b: signs used by the dangerous-combination patterns
+    # (safety/combinations.py). On their own they do not raise the level.
+    "fever": [r"(?<!hay )fever", r"high temperature", r"hot body"],
+    "chills": [r"chills", r"shiver", r"\brigors?\b"],
+    "stiff neck": [r"stiff neck", r"neck (is )?stiff", r"neck stiffness"],
+    "rash": [r"\brash", r"purpur", r"petechia"],
+    "cough": [r"cough"],
+    "coughing blood": [
+        r"cough(s|ing)? (up )?blood", r"blood in (the )?sputum", r"ha?emoptysis",
+    ],
+    "night sweats": [r"night sweat", r"sweat(s|ing)? at night"],
+    "weight loss": [r"weight loss", r"losing weight", r"lost weight"],
+    "painful urination": [
+        r"(pain|burning)[a-z ]* (passing urine|urinat|peeing)", r"dysuria",
+    ],
 }
 _COMPILED = {k: [re.compile(p) for p in v] for k, v in SIGN_PATTERNS.items()}
 
@@ -158,6 +174,7 @@ class Assessment:
     signs_found: set[str] = field(default_factory=set)
     missing: list[str] = field(default_factory=list)
     news2: Optional[news2_score.News2] = None
+    patterns: list[Pattern] = field(default_factory=list)
 
     def _raise(self, level: str, reason: str) -> None:
         if level == "URGENT" or self.level is None:
@@ -187,6 +204,7 @@ class Assessment:
             "missing": list(self.missing),
             "signs_found": sorted(self.signs_found),
             "news2": self.news2.to_dict() if self.news2 else None,
+            "patterns": [x.to_dict() for x in self.patterns],
         }
 
     def to_text(self) -> str:
@@ -201,6 +219,10 @@ class Assessment:
             lines.append("No danger signs found by the fixed rules.")
         if self.news2:
             lines.append(self.news2.summary())
+        findings = [x for x in self.patterns if x.level is None]
+        if findings:
+            lines.append("Other findings (do not change the level):")
+            lines += [f"  - {x.reason()}" for x in findings]
         lines += [f"Note: {x}" for x in self.notes]
         if self.missing:
             lines.append("Missing readings: " + ", ".join(self.missing))
@@ -309,6 +331,26 @@ def _apply_news2(p: Patient, v: dict[str, Optional[float]], a: Assessment) -> No
         a.priority(f"NEWS2: a single measurement scored 3 ({', '.join(names)}).")
 
 
+def _apply_patterns(p: Patient, v: dict[str, Optional[float]], a: Assessment) -> None:
+    """Dangerous combinations (safety/combinations.py). They can only RAISE
+    the level; "finding only" patterns (e.g. TB screen) go in the list."""
+    a.patterns = find_patterns(
+        signs=a.signs_found,
+        is_child=p.is_child,
+        age=p.age,
+        temp=v["temperature_c"],
+        resp_rate=v["respiratory_rate"],
+        sbp=v["bp_systolic"],
+        dbp=v["bp_diastolic"],
+        consciousness=p.readings.consciousness,
+    )
+    for x in a.patterns:
+        if x.level == "URGENT":
+            a.urgent(x.reason())
+        elif x.level == "PRIORITY":
+            a.priority(x.reason())
+
+
 def assess(p: Patient) -> Assessment:
     a = Assessment()
     v = _clean_readings(p, a)
@@ -321,6 +363,7 @@ def assess(p: Patient) -> Assessment:
     sugar, spo2 = v["blood_sugar_mmol"], v["oxygen_pct"]
 
     _apply_news2(p, v, a)
+    _apply_patterns(p, v, a)
 
     if p.is_child:
         a.notes.append(CHILD_NOTE)

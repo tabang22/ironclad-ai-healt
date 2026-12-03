@@ -211,11 +211,43 @@ function renderSafety(safety, fileNumber) {
     box.appendChild(card("Measure again - these readings do not make sense",
       safety.reading_problems, "problems"));
   }
+  if (safety.patterns && safety.patterns.length) box.appendChild(patternsCard(safety.patterns));
   if (safety.news2) box.appendChild(news2Card(safety.news2));
   if (safety.notes.length) box.appendChild(card("Notes", safety.notes));
   if (safety.missing.length) {
     box.appendChild(card("Missing readings", [safety.missing.join(", ")]));
   }
+}
+
+// Dangerous combinations (Stage 2b): one block per pattern found.
+function labelled(label, text, className = "") {
+  return el("p", { className }, [el("strong", { text: `${label}: ` }), el("span", { text })]);
+}
+
+function patternsCard(patterns) {
+  const box = el("div", { className: "card patterns" });
+  box.appendChild(el("h2", { text: "Danger patterns (signs found together)" }));
+  for (const p of patterns) {
+    const css = p.urgency.toLowerCase().replace(" ", "-");  // urgent, priority, tb-test, assess
+    const item = el("div", { className: `pattern pattern-${css}` }, [
+      el("div", { className: "pattern-head" }, [
+        el("span", { className: "pattern-badge", text: p.urgency }),
+        el("strong", { text: p.name }),
+      ]),
+      labelled("Could be", p.infections.join(" or ")),
+      labelled("Urgency", p.urgency_text, "pattern-urgency"),
+      labelled("Found", p.found.join(", ")),
+      labelled("Action", p.action, "pattern-advice"),
+    ]);
+    if (p.missing.length) {
+      item.appendChild(el("p", { className: "news2-warn", text: `Not measured: ${p.missing.join(", ")}` }));
+    }
+    item.appendChild(el("p", { className: "muted small", text: `Source: ${p.source}` }));
+    box.appendChild(item);
+  }
+  box.appendChild(el("p", { className: "muted small",
+    text: "These are possibilities to act on, not diagnoses. Draft - not yet signed off by a clinician." }));
+  return box;
 }
 
 // NEWS2 early-warning score: total, risk, and points for each measurement.

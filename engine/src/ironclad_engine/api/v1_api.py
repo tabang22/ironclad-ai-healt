@@ -352,6 +352,10 @@ def new_check(request: Request, response: Response,
     safety["level"] = level
     safety["banner"] = PATIENT_BANNERS[level]
     safety["disclaimer"] = DISCLAIMER
+    # D4: the detailed pattern list and NEWS2 table are for health workers.
+    # Patients still get the level and its reasons above.
+    safety.pop("patterns", None)
+    safety.pop("news2", None)
 
     # The result is always returned, even if saving fails.
     saved, save_error = False, None
