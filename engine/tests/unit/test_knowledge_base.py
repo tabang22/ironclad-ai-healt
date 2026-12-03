@@ -93,6 +93,19 @@ class RealKnowledgeBase(unittest.TestCase):
             self.assertEqual(kb.readings, [])
 
 
+class LicenceDecisionD27(unittest.TestCase):
+    """The NDoH books may be used only while Ironclad is free and not for
+    profit (D27). The condition must stay written in the register."""
+
+    def test_ndoh_books_record_the_free_of_charge_condition(self):
+        for s in default_knowledge_base().sources:
+            if s.id.startswith("SRC-NDOH-") and s.usable:
+                terms = s.licence["terms"]
+                self.assertIn("free of", terms)
+                self.assertIn("not for profit", terms)
+                self.assertTrue(s.citation, s.id)
+
+
 class GoodEntries(Base):
     def test_a_correct_condition_loads(self):
         kb = self.kb(conditions=[condition()]).load()

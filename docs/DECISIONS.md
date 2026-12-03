@@ -371,3 +371,30 @@ enforced by code, not by memory.
 **Next (3b):** read each source's reproduction notice. A web search
 reports the PHC edition allows reproduction free of charge and not for
 profit - the founder must decide whether that fits Ironclad's plans.
+
+### D27. Licence for the South African STGs and EML: permitted while free (Stage 3b)
+**Decided by:** founder, 2026-12-03.
+**What was checked:** the printed copyright notice (page 2) of the current
+editions, read word for word: the **Primary Healthcare STGs and EML, 8th
+edition 2024** and the **Hospital Level (Adults) STGs and EML, 6th
+edition 2024**, both last updated March 2026 (the 2020 PHC and first
+2024 Hospital printings carry the same notice). It says: *"Any part of
+this material may be reproduced, copied or adapted to meet local needs,
+without permission from the Committee or the Department of Health,
+provided that the parts reproduced are distributed free of charge or at
+no cost – not for profit."*
+**Decision:** both books are `permitted` in the source register **on
+condition that Ironclad is offered free of charge and not for profit**.
+The register now points to the March 2026 versions (the 7th edition 2020
+PHC entry was replaced: it is out of date) and stores each book's own
+suggested citation. A test fails if the condition is removed.
+**Before charging for anything:** get written permission from the
+National Department of Health. A letter asking the Essential Drugs
+Programme to confirm our use in writing is drafted in
+`docs/letters/2026-12-ndoh-edp-confirmation-request.md` (not yet sent).
+**Also noted:** the books state that "contributors and editors cannot be
+held responsible for errors"; every entry still needs clinician review.
+The books are updated often (NEMLC review cycle 2025-2029), so each
+knowledge-base release must check for a newer version.
+**This is not legal advice.** A lawyer should review the terms before
+any paid offering.

@@ -6,8 +6,9 @@
 # terms allow). The automatic checker enforces this.
 #
 # Each entry:
-#   id         Permanent code, e.g. SRC-NDOH-STG-PHC-2020. Never change it.
+#   id         Permanent code, e.g. SRC-NDOH-STG-PHC-2024. Never change it.
 #   title, publisher, edition, year, url (https only)
+#   citation   the source's own suggested citation, word for word
 #   licence:
 #     status     unchecked | permitted | restricted | refused
 #     checked_on date the licence was checked      (needed unless unchecked)
@@ -15,32 +16,71 @@
 #     terms      what the licence allows, in words (needed unless unchecked)
 #     notes      anything else
 #   notes      anything else (e.g. newer updates to check)
+#
+# Licence decision for both NDoH books: docs/DECISIONS.md D27 (Stage 3b).
+# CONDITION: Ironclad (and anything containing this content) must stay
+# free of charge and not for profit. Before charging for anything, get
+# written permission from the National Department of Health.
 
 sources:
 
-  - id: SRC-NDOH-STG-PHC-2020
-    title: Primary Healthcare Standard Treatment Guidelines and Essential Medicines List
+  - id: SRC-NDOH-STG-PHC-2024
+    title: Standard Treatment Guidelines and Essential Medicines List for South Africa - Primary Healthcare Level
     publisher: National Department of Health, South Africa - Essential Drugs Programme
-    edition: 7th edition, 2020 (v3.0)
-    year: 2020
-    url: https://www.health.gov.za/wp-content/uploads/2024/02/Primary-Healthcare-STGs-and-EML-7th-edition-2020-v3.0.pdf
+    edition: 8th edition, 2024 (published July 2025; last updated March 2026)
+    year: 2024
+    url: https://www.health.gov.za/wp-content/uploads/2026/04/Primary-Healthcare-Standard-Treatment-Guidelines-and-Essential-Medicines-List-8th-Edition-2024_Updated-March-2026-optimized.pdf
+    citation: >-
+      The National Department of Health; Essential Drugs Programme. Primary
+      Healthcare Standard Treatment Guideline and Essential Medicine List. 8th
+      ed. South Africa: National Department of Health; 2024. Available from:
+      https://www.health.gov.za/nhi-edp-stgs-eml/
     licence:
-      status: unchecked
+      status: permitted
+      checked_on: 2026-12-03
+      checked_by: Founder, Ironclad Health (from the printed copyright notice, page 2)
+      terms: >-
+        Printed notice: "Copyright 2024, The National Department of Health.
+        Any part of this material may be reproduced, copied or adapted to meet
+        local needs, without permission from the Committee or the Department
+        of Health, provided that the parts reproduced are distributed free of
+        charge or at no cost - not for profit." Permitted ONLY while Ironclad
+        is offered free of charge and not for profit.
       notes: >-
-        To check in Stage 3b. A web search reports the front matter allows
-        reproduction without permission if copies are distributed free of
-        charge and not for profit - read the exact wording before use.
+        A letter asking the Department to confirm in writing is drafted in
+        docs/letters/. The guidelines also state: "Contributors and editors
+        cannot be held responsible for errors, individual responses to
+        medicines and other consequences."
     notes: >-
-      Updated by later NEMLC decisions (e.g. bulletin of 27 November 2025).
-      The current version is kept on the Department's NHI EDP STGs and EML
-      page: https://www.health.gov.za/nhi-edp-stgs-eml/
+      Updated regularly by NEMLC decisions (review cycle 2025-2029). Check
+      https://www.health.gov.za/nhi-edp-stgs-eml/ for a newer version before
+      every knowledge-base release.
 
   - id: SRC-NDOH-STG-HOSP-ADULT-2024
-    title: Hospital Level (Adults) Standard Treatment Guidelines and Essential Medicines List
+    title: Standard Treatment Guidelines and Essential Medicines List for South Africa - Hospital Level, Adults
     publisher: National Department of Health, South Africa - Essential Drugs Programme
-    edition: 6th edition, 2024
+    edition: 6th edition, 2024 (published July 2025; last updated March 2026)
     year: 2024
-    url: https://www.health.gov.za/wp-content/uploads/2025/07/Hospital-Level-Adults-Standard-Treatment-Guidelines-and-Essential-Medicines-List-6th-Edition-2024.pdf
+    url: https://www.health.gov.za/wp-content/uploads/2026/04/Hospital-Level-Adults-Standard-Treatment-Guidelines-and-Essential-Medicines-List-6th-Edition-2024_Updated-March-2026.pdf
+    citation: >-
+      The National Department of Health; Essential Drugs Programme. Hospital
+      level (Adults) Standard Treatment Guidelines and Essential Medicines
+      List. 6th ed. South Africa: National Department of Health; 2024.
+      Available from: https://www.health.gov.za/nhi-edp-stgs-eml/
     licence:
-      status: unchecked
-      notes: To check in Stage 3b; reproduction notice not yet read.
+      status: permitted
+      checked_on: 2026-12-03
+      checked_by: Founder, Ironclad Health (from the printed copyright notice, page 2)
+      terms: >-
+        Printed notice: "Copyright 2024, The National Department of Health.
+        Any part of this material may be reproduced, copied or adapted to meet
+        local needs, without permission from the Committee or the Department
+        of Health, provided that the parts reproduced are distributed free of
+        charge or at no cost - not for profit." Permitted ONLY while Ironclad
+        is offered free of charge and not for profit.
+      notes: >-
+        Same confirmation letter as the PHC book (docs/letters/).
+    notes: >-
+      Updated regularly by NEMLC decisions (review cycle 2025-2029). Check
+      https://www.health.gov.za/nhi-edp-stgs-eml/ for a newer version before
+      every knowledge-base release.

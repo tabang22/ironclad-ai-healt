@@ -31,7 +31,8 @@ function sourceRow(s) {
   link.rel = "noopener noreferrer";
   return el("tr", {}, [
     el("td", {}, [el("strong", { text: s.id }), el("div", {}, [link]),
-      el("div", { className: "muted small", text: s.publisher })]),
+      el("div", { className: "muted small", text: s.publisher }),
+      el("div", { className: "small", text: s.citation ? `Cite as: ${s.citation}` : "" })]),
     el("td", { text: s.edition || String(s.year) }),
     el("td", {}, [el("span", { className: cls, text: label }),
       el("div", { className: "muted small", text: s.licence.terms || s.licence.notes || "" })]),

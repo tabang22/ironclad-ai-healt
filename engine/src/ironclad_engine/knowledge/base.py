@@ -43,7 +43,8 @@ READING_MEASUREMENTS = (
 )
 OPERATORS = (">=", "<=", ">", "<", "==", "!=")
 
-SOURCE_KEYS = {"id", "title", "publisher", "edition", "year", "url", "licence", "notes"}
+SOURCE_KEYS = {"id", "title", "publisher", "edition", "year", "url", "citation",
+               "licence", "notes"}
 SOURCE_REQUIRED = ("id", "title", "publisher", "year", "url", "licence")
 LICENCE_KEYS = {"status", "checked_on", "checked_by", "terms", "notes"}
 
@@ -82,6 +83,13 @@ class Source:
     edition: str = ""
     licence: dict = field(default_factory=dict)
     notes: str = ""
+    citation: str = ""
+
+    def __post_init__(self) -> None:
+        lic = dict(self.licence)
+        if isinstance(lic.get("checked_on"), date):
+            lic["checked_on"] = lic["checked_on"].isoformat()
+        object.__setattr__(self, "licence", lic)
 
     @property
     def usable(self) -> bool:
@@ -90,8 +98,8 @@ class Source:
     def to_dict(self) -> dict[str, Any]:
         return {"id": self.id, "title": self.title, "publisher": self.publisher,
                 "edition": self.edition, "year": self.year, "url": self.url,
-                "licence": dict(self.licence), "usable": self.usable,
-                "notes": self.notes}
+                "citation": self.citation, "licence": dict(self.licence),
+                "usable": self.usable, "notes": self.notes}
 
 
 @dataclass(frozen=True)
@@ -358,7 +366,8 @@ def load_knowledge_base(root: Path = KNOWLEDGE_DIR) -> KnowledgeBase:
             lic = s["licence"]
             sources.append(Source(s["id"], s["title"], s["publisher"], s["year"], s["url"],
                                   lic["status"], str(s.get("edition") or ""), dict(lic),
-                                  str(s.get("notes") or "").strip()))
+                                  str(s.get("notes") or "").strip(),
+                                  str(s.get("citation") or "").strip()))
     by_id = {s.id: s for s in sources}
 
     catalogue = load_catalogue(root / "findings" / "symptoms.yaml")
