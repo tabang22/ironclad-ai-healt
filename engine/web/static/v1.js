@@ -362,6 +362,9 @@ function renderResult(data) {
   if (s.reading_problems.length) {
     box.appendChild(card("Measure again - these readings do not make sense", s.reading_problems, "problems"));
   }
+  if (s.changes && s.changes.length) {
+    box.appendChild(card("Changes since your earlier checks", s.changes.map((c) => c.text), "changes"));
+  }
   if (s.notes.length) box.appendChild(card("Notes", s.notes));
   if (s.missing.length) box.appendChild(card("Not measured", [s.missing.join(", ")]));
   box.appendChild(el("p", { className: "muted", text: s.disclaimer }));

@@ -120,7 +120,7 @@ class TestStructuredInputReachesSafetyRules(unittest.TestCase):
     """A danger sign must be caught however it was entered."""
 
     def test_rules_version_was_raised(self):
-        self.assertEqual(RULES_VERSION, "2026.12-draft4")
+        self.assertEqual(RULES_VERSION, "2026.12-draft5")
 
     def test_structured_chest_pain_with_empty_text_is_urgent(self):
         a = assess(make(structured_symptoms=[{"name": "chest pain"}]))

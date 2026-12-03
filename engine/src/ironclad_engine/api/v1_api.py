@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import os
 import re
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Literal, Optional
 
 from fastapi import APIRouter, Body, Depends, FastAPI, HTTPException, Request, Response
@@ -59,6 +59,12 @@ HISTORY_FIELDS = (
     "assessments(id,created_at,level,banner,reasons,reading_problems,notes,missing,rules_version)"
 )
 MAX_SYMPTOMS = 60
+# Earlier visits used to find changes over time (trends/changes.py).
+EARLIER_FIELDS = (
+    "recorded_at,age_years,pregnant,bp_systolic,bp_diastolic,pulse,temperature_c,"
+    "blood_sugar_mmol,oxygen_pct,weight_kg,respiratory_rate,consciousness,on_oxygen"
+)
+EARLIER_DAYS = 183
 SA_ID = re.compile(r"[0-9]{13}")
 
 
@@ -182,6 +188,24 @@ def require_health_worker(request: Request, response: Response) -> str:
         raise HTTPException(status_code=403,
                             detail="Only health worker accounts can use this page.")
     return token
+
+
+def _earlier_visits(token: str, patient_id: str,
+                    now: datetime) -> tuple[Optional[list[dict[str, Any]]], Optional[str]]:
+    """The patient's earlier visits (last ~6 months), newest first.
+    If they cannot be loaded the check still runs, with a note."""
+    since = (now - timedelta(days=EARLIER_DAYS)).isoformat()
+    try:
+        rows = sb.request("GET", "/rest/v1/visits", token=token, params={
+            "patient_id": f"eq.{patient_id}",
+            "recorded_at": f"gte.{since}",
+            "select": EARLIER_FIELDS,
+            "order": "recorded_at.desc",
+            "limit": "50",
+        })
+    except sb.SupabaseError:
+        return None, "Earlier checks could not be loaded, so changes over time were not checked."
+    return rows or [], None
 
 
 def age_on(dob: date, today: date) -> float:
@@ -346,7 +370,11 @@ def new_check(request: Request, response: Response,
     except (ValueError, TypeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    result = assess(patient)
+    now = datetime.now(timezone.utc)
+    history, history_note = _earlier_visits(token, profile["id"], now)
+    result = assess(patient, history=history, now=now)
+    if history_note:
+        result.notes.append(history_note)
     level = result.level or "NONE"
     safety = result.to_dict()
     safety["level"] = level
@@ -398,6 +426,13 @@ def new_check(request: Request, response: Response,
             "missing": result.missing,
             "signs_found": sorted(result.signs_found),
             "rules_version": RULES_VERSION,
+            # Migration 0003. Patterns (possible conditions) are never stored
+            # on a patient's copy (D4); the database enforces this too.
+            "news2_total": result.news2.total if result.news2 and result.news2.applies else None,
+            "news2_complete": bool(result.news2 and result.news2.applies and result.news2.complete),
+            "news2_risk": result.news2.risk if result.news2 else None,
+            "patterns": [],
+            "changes": [c.to_dict() for c in result.changes],
             "ai_requested": False,
         })
         saved = True

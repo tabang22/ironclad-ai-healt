@@ -12,15 +12,17 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Optional
+from datetime import datetime, timezone
+from typing import Any, Optional
 
 from ..models.patient import Patient
 from . import news2 as news2_score
 from .combinations import Pattern, find_patterns
+from ..trends.changes import Change, earlier_checks, find_changes
 
 # Increase when any limit or rule changes. Stored with every saved
 # assessment (see docs/SAFETY.md).
-RULES_VERSION = "2026.12-draft4"  # draft4: dangerous combinations (safety/combinations.py)
+RULES_VERSION = "2026.12-draft5"  # draft5: changes since earlier checks (trends/changes.py)
 
 URGENT_BANNER ="URGENT: See this patient now. Think about sending to hospital."
 PRIORITY_BANNER = "PRIORITY: The doctor should see this patient today."
@@ -175,6 +177,7 @@ class Assessment:
     missing: list[str] = field(default_factory=list)
     news2: Optional[news2_score.News2] = None
     patterns: list[Pattern] = field(default_factory=list)
+    changes: list[Change] = field(default_factory=list)
 
     def _raise(self, level: str, reason: str) -> None:
         if level == "URGENT" or self.level is None:
@@ -205,6 +208,7 @@ class Assessment:
             "signs_found": sorted(self.signs_found),
             "news2": self.news2.to_dict() if self.news2 else None,
             "patterns": [x.to_dict() for x in self.patterns],
+            "changes": [x.to_dict() for x in self.changes],
         }
 
     def to_text(self) -> str:
@@ -219,10 +223,11 @@ class Assessment:
             lines.append("No danger signs found by the fixed rules.")
         if self.news2:
             lines.append(self.news2.summary())
-        findings = [x for x in self.patterns if x.level is None]
+        findings = [x.reason() for x in self.patterns if x.level is None]
+        findings += [x.text for x in self.changes if x.level is None]
         if findings:
             lines.append("Other findings (do not change the level):")
-            lines += [f"  - {x.reason()}" for x in findings]
+            lines += [f"  - {x}" for x in findings]
         lines += [f"Note: {x}" for x in self.notes]
         if self.missing:
             lines.append("Missing readings: " + ", ".join(self.missing))
@@ -297,6 +302,53 @@ def _missing(p: Patient) -> list[str]:
     return out
 
 
+def _news2_for(v: dict[str, Any], *, age, pregnant, consciousness, on_oxygen,
+               has_copd: bool = False) -> news2_score.News2:
+    """NEWS2 from sanity-checked values (used for this check and earlier ones)."""
+    return news2_score.score(
+        age=age,
+        pregnant=bool(pregnant),
+        respiratory_rate=v.get("respiratory_rate"),
+        oxygen_pct=v.get("oxygen_pct"),
+        on_oxygen=on_oxygen,
+        bp_systolic=v.get("bp_systolic"),
+        pulse=v.get("pulse"),
+        consciousness=consciousness,
+        temperature_c=v.get("temperature_c"),
+        has_copd=has_copd,
+    )
+
+
+def _apply_changes(p: Patient, v: dict[str, Optional[float]], a: Assessment,
+                   history: Optional[list[dict[str, Any]]], now: datetime) -> None:
+    """Compare with earlier checks (trends/changes.py). PRIORITY changes
+    raise the level; findings are listed. Measured weight loss is also
+    passed on as the sign "weight loss" (used by the TB check)."""
+    if not history:
+        return
+    earlier = earlier_checks(
+        history, PLAUSIBLE,
+        lambda x: _news2_for(x, age=x.get("age_years"), pregnant=x.get("pregnant"),
+                             consciousness=x.get("consciousness"),
+                             on_oxygen=x.get("on_oxygen")),
+        now)
+    n = a.news2
+    a.changes = find_changes(
+        now=now,
+        oxygen=v["oxygen_pct"],
+        on_oxygen=p.readings.on_oxygen,
+        weight=v["weight_kg"],
+        temp=v["temperature_c"],
+        news2_total=n.total if n and n.applies else None,
+        earlier=earlier,
+    )
+    for c in a.changes:
+        if c.level == "PRIORITY":
+            a.priority(c.text)
+        if c.key == "weight_loss":
+            a.signs_found.add("weight loss")
+
+
 def _apply_news2(p: Patient, v: dict[str, Optional[float]], a: Assessment) -> None:
     """Work out NEWS2 and let it RAISE (never lower) the level.
 
@@ -308,18 +360,9 @@ def _apply_news2(p: Patient, v: dict[str, Optional[float]], a: Assessment) -> No
     so "at least 5" is already medium risk.
     """
     r = p.readings
-    n = news2_score.score(
-        age=p.age,
-        pregnant=p.is_pregnant,
-        respiratory_rate=v["respiratory_rate"],
-        oxygen_pct=v["oxygen_pct"],
-        on_oxygen=r.on_oxygen,
-        bp_systolic=v["bp_systolic"],
-        pulse=v["pulse"],
-        consciousness=r.consciousness,
-        temperature_c=v["temperature_c"],
-        has_copd=any("copd" in c.lower() for c in p.condition_names),
-    )
+    n = _news2_for(v, age=p.age, pregnant=p.is_pregnant, consciousness=r.consciousness,
+                   on_oxygen=r.on_oxygen,
+                   has_copd=any("copd" in c.lower() for c in p.condition_names))
     a.news2 = n
     if not n.applies:
         return
@@ -351,7 +394,10 @@ def _apply_patterns(p: Patient, v: dict[str, Optional[float]], a: Assessment) ->
             a.priority(x.reason())
 
 
-def assess(p: Patient) -> Assessment:
+def assess(p: Patient, history: Optional[list[dict[str, Any]]] = None,
+           now: Optional[datetime] = None) -> Assessment:
+    """Run every fixed rule. `history` is the patient's earlier saved
+    visits (database rows), used to find changes over time."""
     a = Assessment()
     v = _clean_readings(p, a)
     # Free text + structured symptoms + exam findings + alertness (see Patient.symptom_text)
@@ -363,6 +409,7 @@ def assess(p: Patient) -> Assessment:
     sugar, spo2 = v["blood_sugar_mmol"], v["oxygen_pct"]
 
     _apply_news2(p, v, a)
+    _apply_changes(p, v, a, history, now or datetime.now(timezone.utc))
     _apply_patterns(p, v, a)
 
     if p.is_child:

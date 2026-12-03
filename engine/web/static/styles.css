@@ -326,3 +326,6 @@ button.pill { border: 0; font: inherit; cursor: pointer; }
 .pattern-assess .pattern-badge { background: var(--ok-bg); color: var(--ok); }
 .pattern-urgency { font-weight: 600; }
 .pattern-advice { font-weight: 600; }
+
+/* Changes since earlier checks (Stage 2c) */
+.card.changes { border-left: 5px solid var(--priority); }

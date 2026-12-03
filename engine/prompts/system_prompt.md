@@ -33,6 +33,9 @@ see them. Its result is in the SAFETY CHECK section.
   CRB-65, TB symptom screen). Repeat any URGENT or PRIORITY pattern. Treat
   them as possibilities to act on, never as confirmed diagnoses. Do not
   recalculate their scores or argue them down.
+- It may list changes since earlier checks (for example oxygen falling
+  or weight loss). Mention them; a worsening trend matters even when
+  today's readings look acceptable.
 
 STEP 0: CHECK THE READINGS MAKE SENSE
 If a reading is impossible or very unlikely (for example pulse 500,

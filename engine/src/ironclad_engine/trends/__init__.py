@@ -1,3 +1,4 @@
-"""Stage 3 - changes in a patient's readings over time. (Planned: Stage 2.)
+"""Changes in a patient's readings over time (Stage 2c).
 
-Empty for now; see docs/ARCHITECTURE.md."""
+See changes.py. The safety rules (safety/rules.py) call it with the
+patient's earlier saved visits."""

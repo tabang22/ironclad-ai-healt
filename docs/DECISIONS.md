@@ -299,3 +299,29 @@ source; community-acquired pneumonia; tuberculosis of the lungs),
 "Found" and "Action". Pattern 4 is named "TB check needed" with urgency
 TB TEST (test at this visit). Patterns are listed most urgent first.
 Infection names are taken from the same sources and are marked [CHECK].
+
+### D24. Changes over time, and a fuller saved record (Stage 2c)
+**Decided by:** founder (Stage 2 plan), 2026-12-03. Rules await
+clinician sign-off.
+**What:** `engine/src/ironclad_engine/trends/changes.py` compares a new
+check with the patient's earlier saved checks (last ~6 months):
+1. Oxygen fell 3 points or more since the last check -> PRIORITY (BTS
+   oxygen guideline 2017). Not compared if extra oxygen changed.
+2. NEWS2 rose 2 points or more since the last check -> PRIORITY.
+   **This number is an Ironclad draft**: RCP NEWS2 2017 asks for the
+   trend to be watched but sets no number. The clinical advisor must set it.
+3. Weight fell more than 5% within 6 months -> shown, level unchanged
+   (GLIM criteria 2019). It also counts as "weight loss" for the TB check.
+4. Fever at this check and the one(s) just before -> shown, level unchanged.
+"The last check" must be within 30 days (Ironclad draft). Impossible
+earlier readings are ignored. Changes can only raise the level. If
+earlier checks cannot be loaded, the check still runs with a note.
+Works in the patient app now; the health worker page will use it once
+health workers can open saved patient records (later stage).
+**Database (migration 0003):** every saved result now also keeps the
+NEWS2 total, whether it was complete, its risk band, the danger
+patterns and the changes. A patient's copy may never hold the danger
+patterns (possible conditions) - the database refuses it (D4).
+`RULES_VERSION` raised to `2026.12-draft5`.
+**Why:** a patient getting worse slowly can look "normal" at each
+single check; comparing with earlier checks catches it.

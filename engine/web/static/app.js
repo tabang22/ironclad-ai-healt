@@ -212,6 +212,9 @@ function renderSafety(safety, fileNumber) {
       safety.reading_problems, "problems"));
   }
   if (safety.patterns && safety.patterns.length) box.appendChild(patternsCard(safety.patterns));
+  if (safety.changes && safety.changes.length) {
+    box.appendChild(card("Changes since earlier checks", safety.changes.map((c) => c.text), "changes"));
+  }
   if (safety.news2) box.appendChild(news2Card(safety.news2));
   if (safety.notes.length) box.appendChild(card("Notes", safety.notes));
   if (safety.missing.length) {

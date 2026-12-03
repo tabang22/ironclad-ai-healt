@@ -4,7 +4,7 @@ import json
 import os
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -75,7 +75,7 @@ class FakeSupabase:
                 raise sb.SupabaseError(400, "new row violates row-level security policy")
             vid = f"v{len(self.visits) + 1}"
             self.visits.append(dict(json_body["visit"], id=vid,
-                                    recorded_at="2026-12-02T10:00:00Z"))
+                                    recorded_at=datetime.now(timezone.utc).isoformat()))
             self.visit_symptoms += [dict(s, visit_id=vid) for s in json_body["symptoms"]]
             return vid
         if path == "/rest/v1/visits":
@@ -366,6 +366,37 @@ class TestRicherRecord(V1Base):
         self.assertEqual(data["safety"]["level"], "URGENT")  # D4: level still shown
         self.assertNotIn("patterns", data["safety"])
         self.assertNotIn("news2", data["safety"])
+
+    def test_second_check_compares_with_the_first(self):
+        self.login()
+        self.make_profile()
+        first = self.client.post("/api/v1/me/checks", headers=H, json={
+            "readings": {"oxygen_pct": "97", "weight_kg": "70"}}).json()
+        self.assertEqual(first["safety"]["changes"], [])
+        second = self.client.post("/api/v1/me/checks", headers=H, json={
+            "readings": {"oxygen_pct": "93", "weight_kg": "65"}}).json()
+        keys = [c["key"] for c in second["safety"]["changes"]]
+        self.assertEqual(keys, ["oxygen_drop", "weight_loss"])
+        self.assertEqual(second["safety"]["level"], "PRIORITY")
+        saved = self.fake.assessments[-1]
+        self.assertEqual([c["key"] for c in saved["changes"]], keys)
+        self.assertEqual(saved["patterns"], [])  # D4: never on a patient's copy
+        self.assertIn("news2_total", saved)
+
+    def test_check_still_runs_if_earlier_checks_cannot_load(self):
+        self.login()
+        self.make_profile()
+        real = self.fake.__call__
+
+        def broken(method, path, **kw):
+            if path == "/rest/v1/visits" and method == "GET":
+                raise sb.SupabaseError(500, "down")
+            return real(method, path, **kw)
+
+        with patch("ironclad_engine.api.supabase_rest.request", broken):
+            data = self.client.post("/api/v1/me/checks", headers=H,
+                                    json={"readings": {"pulse": "80"}}).json()
+        self.assertIn("Earlier checks could not be loaded", " ".join(data["safety"]["notes"]))
 
     def test_too_many_symptoms_refused(self):
         self.login()
