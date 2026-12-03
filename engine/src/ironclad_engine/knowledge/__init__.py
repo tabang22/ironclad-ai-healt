@@ -1,3 +1,3 @@
-"""Loads and checks the medical knowledge base in /knowledge. (Planned: Stage 3.)
+"""Loads and checks the medical knowledge base in /knowledge (Stage 3).
 
-Empty for now; see docs/ARCHITECTURE.md."""
+See base.py: load_knowledge_base() / default_knowledge_base()."""

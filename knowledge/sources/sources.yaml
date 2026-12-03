@@ -1,0 +1,46 @@
+# IRONCLAD HEALTH - SOURCE REGISTER
+#
+# Every fact in the knowledge base must point to a source listed here.
+# A source can only be USED once its licence has been checked and its
+# status set to "permitted" (with who checked it, when, and what the
+# terms allow). The automatic checker enforces this.
+#
+# Each entry:
+#   id         Permanent code, e.g. SRC-NDOH-STG-PHC-2020. Never change it.
+#   title, publisher, edition, year, url (https only)
+#   licence:
+#     status     unchecked | permitted | restricted | refused
+#     checked_on date the licence was checked      (needed unless unchecked)
+#     checked_by who made the decision             (needed unless unchecked)
+#     terms      what the licence allows, in words (needed unless unchecked)
+#     notes      anything else
+#   notes      anything else (e.g. newer updates to check)
+
+sources:
+
+  - id: SRC-NDOH-STG-PHC-2020
+    title: Primary Healthcare Standard Treatment Guidelines and Essential Medicines List
+    publisher: National Department of Health, South Africa - Essential Drugs Programme
+    edition: 7th edition, 2020 (v3.0)
+    year: 2020
+    url: https://www.health.gov.za/wp-content/uploads/2024/02/Primary-Healthcare-STGs-and-EML-7th-edition-2020-v3.0.pdf
+    licence:
+      status: unchecked
+      notes: >-
+        To check in Stage 3b. A web search reports the front matter allows
+        reproduction without permission if copies are distributed free of
+        charge and not for profit - read the exact wording before use.
+    notes: >-
+      Updated by later NEMLC decisions (e.g. bulletin of 27 November 2025).
+      The current version is kept on the Department's NHI EDP STGs and EML
+      page: https://www.health.gov.za/nhi-edp-stgs-eml/
+
+  - id: SRC-NDOH-STG-HOSP-ADULT-2024
+    title: Hospital Level (Adults) Standard Treatment Guidelines and Essential Medicines List
+    publisher: National Department of Health, South Africa - Essential Drugs Programme
+    edition: 6th edition, 2024
+    year: 2024
+    url: https://www.health.gov.za/wp-content/uploads/2025/07/Hospital-Level-Adults-Standard-Treatment-Guidelines-and-Essential-Medicines-List-6th-Edition-2024.pdf
+    licence:
+      status: unchecked
+      notes: To check in Stage 3b; reproduction notice not yet read.

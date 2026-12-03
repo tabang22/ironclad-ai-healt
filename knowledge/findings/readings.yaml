@@ -1,0 +1,22 @@
+# IRONCLAD HEALTH - READING-BASED FINDINGS
+#
+# Findings worked out from readings (e.g. "measured fever"), so the
+# knowledge base can link conditions to readings as well as symptoms.
+# Each one is a fact, so it needs a registered, licence-checked source.
+#
+# Each entry:
+#   id           Permanent code (lower case, words joined by "-"); must not
+#                be the same as a symptom id.
+#   name         What it means, in words.
+#   measurement  bp_systolic | bp_diastolic | pulse | temperature_c |
+#                blood_sugar_mmol | oxygen_pct | weight_kg |
+#                respiratory_rate | consciousness
+#   operator     >=  <=  >  <  ==  !=
+#   value        the limit
+#   source       a source id from sources/sources.yaml (licence permitted)
+#   where        where in the source (chapter, section or page)
+#   status       draft -> clinician-reviewed -> approved
+#
+# Empty until the first source's licence is checked (Stage 3b).
+
+readings: []

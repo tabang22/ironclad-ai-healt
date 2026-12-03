@@ -345,3 +345,29 @@ see and approve every number the app uses, in one place, and the list
 must never disagree with what the app actually does.
 **Next:** a named clinical advisor signs it off (open question in
 ROADMAP.md); approved changes follow `docs/SAFETY.md`.
+
+### D26. Knowledge base format, checker and source register (Stage 3a)
+**Decided by:** founder (Stage 3 plan), 2026-12-03.
+**What:** `engine/src/ironclad_engine/knowledge/base.py` loads and checks
+`knowledge/`: `kb.yaml` (version, now `2026.12-kb0`), the source register
+`sources/sources.yaml`, the symptom list, `findings/readings.yaml` and one
+file per condition in `conditions/`. The checker refuses the whole
+knowledge base if any rule is broken:
+1. every fact (finding, risk factor, red flag, test) names a registered
+   source and **where** in it (chapter, section or page);
+2. a source may only be used once its licence status is `permitted`,
+   with who checked it, when, and what the terms allow;
+3. a draft cannot claim a review; a reviewed or approved entry needs the
+   reviewer's name, registration number, review date and next review date;
+4. findings must exist in the symptom list or readings list; no unknown
+   fields, duplicate ids or names.
+Two sources are registered, both **unchecked**: the PHC STGs and EML
+(7th edition 2020) and the Hospital Level (Adults) STGs and EML (6th
+edition 2024), National Department of Health. So no medical content can
+be added yet. A health worker page (`/clinic/knowledge`) shows the
+register, the conditions and the checker's verdict.
+**Why:** "no invented facts" and "licence before content" (D14) are
+enforced by code, not by memory.
+**Next (3b):** read each source's reproduction notice. A web search
+reports the PHC edition allows reproduction free of charge and not for
+profit - the founder must decide whether that fits Ironclad's plans.

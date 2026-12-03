@@ -1,6 +1,6 @@
 # Medical knowledge base
 
-**Status: the symptom list exists (Stage 1b, draft). Conditions and sources come in Stage 3.**
+**Status (Stage 3a): the format, the automatic checker and the source register exist. No conditions yet: they come after a source's licence is checked (3b, 3c).**
 
 This folder will hold Ironclad Health's structured medical knowledge:
 conditions, the symptoms and findings linked to them, risk factors,
@@ -10,11 +10,13 @@ Planned layout:
 
 | Folder | What goes in it |
 |---|---|
-| `conditions/` | One file per condition (disease, infection, etc.) |
+| `kb.yaml` | The knowledge base version, stored with every analysis |
+| `conditions/` | One file per condition. Format and rules: [`conditions/README.md`](conditions/README.md). Empty for now |
 | `findings/` | One shared dictionary of symptoms, signs and reading patterns. **Exists:** [`findings/symptoms.yaml`](findings/symptoms.yaml), 20 draft symptoms focused on fever and infections |
-| `sources/` | Every reference: title, publisher, edition, date, licence, link |
+| `findings/readings.yaml` | Findings worked out from readings (e.g. measured fever). Empty for now |
+| `sources/` | The source register [`sources/sources.yaml`](sources/sources.yaml): title, publisher, edition, year, link and **licence status**. A source can be used only once its licence is `permitted` |
 
-Rules that will apply from the first entry:
+Rules, enforced by the automatic checker (`engine/src/ironclad_engine/knowledge/base.py`):
 
 1. **No invented facts.** Every link between a finding and a condition
    points to a registered source. An automatic check refuses entries

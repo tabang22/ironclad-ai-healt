@@ -21,6 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from ironclad_engine.ai import assistant
 from ironclad_engine.intake import prepare_patient
 from ironclad_engine.intake.catalogue import default_catalogue
+from ironclad_engine.knowledge.base import KnowledgeError, load_knowledge_base
 from ironclad_engine.safety import signoff
 from ironclad_engine.safety.rules import assess
 from ironclad_engine.api import v1_api
@@ -63,6 +64,18 @@ def signoff_list(request: Request, response: Response) -> dict[str, Any]:
     """Every limit and rule, for clinical sign-off (health workers only)."""
     v1_api.require_health_worker(request, response)
     return signoff.to_dict()
+
+
+@app.get("/api/knowledge")
+def knowledge(request: Request, response: Response) -> dict[str, Any]:
+    """The knowledge base and the checker's verdict (health workers only).
+    Loaded fresh each time so the preview shows edits straight away."""
+    v1_api.require_health_worker(request, response)
+    try:
+        kb = load_knowledge_base()
+    except KnowledgeError as exc:
+        return {"ok": False, "errors": str(exc).splitlines()[1:]}
+    return {"ok": True, "errors": [], **kb.to_dict()}
 
 
 @app.get("/api/symptoms")
@@ -125,6 +138,12 @@ def clinic_page() -> FileResponse:
     """Health worker page. The page sends people who are not logged-in
     health workers back to the front door, and /api/check refuses them."""
     return FileResponse(WEB_DIR / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/clinic/knowledge", include_in_schema=False)
+def knowledge_page() -> FileResponse:
+    """Knowledge base overview (health workers only, like /clinic)."""
+    return FileResponse(WEB_DIR / "knowledge.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/clinic/signoff", include_in_schema=False)

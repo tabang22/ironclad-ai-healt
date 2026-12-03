@@ -164,3 +164,17 @@ class TestSignoffPatientRefused(AccountBase):
     def test_patient_refused(self):
         self.login()
         self.assertEqual(self.client.get("/api/signoff", headers=H).status_code, 403)
+
+
+class TestKnowledgePage(AccountBase):
+    account_type = "health_worker"
+
+    def test_health_worker_sees_the_knowledge_base(self):
+        self.login()
+        data = self.client.get("/api/knowledge", headers=H).json()
+        self.assertTrue(data["ok"])
+        self.assertGreaterEqual(data["counts"]["sources"], 2)
+        self.assertEqual(self.client.get("/clinic/knowledge").status_code, 200)
+
+    def test_not_logged_in_refused(self):
+        self.assertEqual(self.client.get("/api/knowledge", headers=H).status_code, 401)

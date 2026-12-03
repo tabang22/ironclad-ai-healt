@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Knowledge base - Ironclad Health</title>
+  <meta name="theme-color" content="#0f2a44">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/static/icon.svg" alt="" width="32" height="32">
+      <div>
+        <h1>IRONCLAD HEALTH</h1>
+        <p class="tagline">Medical knowledge base</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <a class="pill pill-muted" href="/clinic">Back</a>
+    </div>
+  </header>
+
+  <!-- Hidden until the server confirms this is a logged-in health worker. -->
+  <main id="kb-main" class="signoff" hidden>
+    <div id="kb-check" class="banner"></div>
+    <p id="kb-summary" class="signoff-summary"></p>
+    <p class="muted">The library the app will use to suggest possible infections.
+      Every fact must come from a source in the register below, with the
+      chapter or page, and only after that source's licence has been checked.
+      Nothing is approved until a clinician reviews it.</p>
+
+    <section class="card">
+      <h2>Source register</h2>
+      <div class="table-scroll">
+        <table class="signoff-table">
+          <thead><tr><th>Source</th><th>Edition</th><th>Licence</th><th>Notes</th></tr></thead>
+          <tbody id="kb-sources"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Conditions</h2>
+      <div id="kb-conditions"></div>
+    </section>
+  </main>
+
+  <script src="/static/knowledge.js"></script>
+</body>
+</html>
