@@ -1,0 +1,29 @@
+# Automatic tests for the database design (supabase/migrations).
+#
+# Runs every migration on a practice Postgres database (PGlite) and
+# checks the security rules: who may see, add or change what. No real
+# Supabase project or patient data is involved.
+name: Database tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: supabase/tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the practice database
+        run: npm ci
+      - name: Run database tests
+        run: npm test

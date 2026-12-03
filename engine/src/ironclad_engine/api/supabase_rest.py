@@ -42,6 +42,11 @@ class SupabaseError(Exception):
 
 def settings() -> tuple[str, str]:
     url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+    # A common copy-paste mistake: the REST address instead of the project
+    # address. https://x.supabase.co/rest/v1 -> https://x.supabase.co
+    for suffix in ("/rest/v1", "/auth/v1"):
+        if url.endswith(suffix):
+            url = url[: -len(suffix)]
     key = (os.environ.get("SUPABASE_PUBLISHABLE_KEY")
            or os.environ.get("SUPABASE_ANON_KEY") or "").strip()
     return url, key

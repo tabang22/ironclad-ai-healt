@@ -27,7 +27,10 @@ class FakeSupabase:
 
     def __init__(self):
         self.patient = None
+        self.allergies = []
+        self.history_saves = []
         self.visits = []
+        self.visit_symptoms = []
         self.assessments = []
         self.fail_visits = False
         self.calls = []
@@ -54,15 +57,28 @@ class FakeSupabase:
             row = dict(self.patient or {"id": "pat-1"}, **json_body)
             self.patient = row
             return [row]
-        if path == "/rest/v1/visits":
-            if method == "GET":
-                return [dict(v, assessments=[a for a in self.assessments
-                                             if a["visit_id"] == v["id"]]) for v in self.visits]
+        if path == "/rest/v1/patient_allergies":
+            return [{"substance": a, "reaction": None, "severity": "unknown"}
+                    for a in self.allergies]
+        if path == "/rest/v1/rpc/save_patient_history":
+            self.history_saves.append(json_body)
+            self.patient["conditions"] = [c["name"] for c in json_body["conditions"]]
+            self.patient["medicines"] = [m["name"] for m in json_body["medicines"]]
+            self.patient["no_known_allergies"] = json_body["no_known_allergies"]
+            self.allergies = [a["substance"] for a in json_body["allergies"]]
+            return None
+        if path == "/rest/v1/rpc/record_visit":
             if self.fail_visits:
                 raise sb.SupabaseError(400, "new row violates row-level security policy")
-            v = dict(json_body, id=f"v{len(self.visits) + 1}", recorded_at="2026-12-02T10:00:00Z")
-            self.visits.append(v)
-            return [v]
+            vid = f"v{len(self.visits) + 1}"
+            self.visits.append(dict(json_body["visit"], id=vid,
+                                    recorded_at="2026-12-02T10:00:00Z"))
+            self.visit_symptoms += [dict(s, visit_id=vid) for s in json_body["symptoms"]]
+            return vid
+        if path == "/rest/v1/visits":
+            return [dict(v, assessments=[a for a in self.assessments if a["visit_id"] == v["id"]],
+                         visit_symptoms=[x for x in self.visit_symptoms if x["visit_id"] == v["id"]])
+                    for v in self.visits]
         if path == "/rest/v1/assessments":
             self.assessments.append(json_body)
             return None
@@ -131,6 +147,31 @@ class TestPagesAndAuth(V1Base):
                                 json={"email": "new@example.com", "password": "secret1"}).json()
         self.assertFalse(data["logged_in"])
         self.assertIn("email", data["message"])
+
+    def test_signup_email_link_returns_to_confirm_page(self):
+        # No PUBLIC_APP_URL (ignore this computer's own engine/.env setting)
+        with patch.dict(os.environ, {"PUBLIC_APP_URL": ""}):
+            self.client.post("/api/v1/auth/signup", headers=H,
+                             json={"email": "new@example.com", "password": "secret1"})
+        call = next(c for c in self.fake.calls if c[1] == "/auth/v1/signup")
+        self.assertEqual(call[2]["redirect_to"], "http://testserver/app/confirmed")
+
+    def test_signup_uses_public_app_url_when_set(self):
+        with patch.dict(os.environ, {"PUBLIC_APP_URL": "https://app.example.org/"}):
+            self.client.post("/api/v1/auth/signup", headers=H,
+                             json={"email": "new@example.com", "password": "secret1"})
+        call = next(c for c in self.fake.calls if c[1] == "/auth/v1/signup")
+        self.assertEqual(call[2]["redirect_to"], "https://app.example.org/app/confirmed")
+
+    def test_confirmed_page(self):
+        res = self.client.get("/app/confirmed")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("Your email address is confirmed", res.text)
+        self.assertIn("/static/confirmed.js", res.text)
+        self.assertIn("Content-Security-Policy", res.headers)
+        js = self.client.get("/static/confirmed.js")
+        self.assertEqual(js.status_code, 200)
+        self.assertIn("replaceState", js.text)  # login codes removed from the address bar
 
     def test_refresh_when_access_cookie_expired(self):
         self.login()
@@ -250,6 +291,77 @@ class TestHelpers(unittest.TestCase):
                 self.assertEqual(os.environ["IC_TEST_B"], "real")
                 self.assertNotIn("IC_TEST_C", os.environ)
             os.environ.pop("IC_TEST_A", None)
+
+
+
+class TestRicherRecord(V1Base):
+    """Stage 1c: allergies, history, new readings and symptoms reach the database."""
+
+    def test_profile_saves_history_through_one_call(self):
+        self.login()
+        res = self.make_profile(conditions=["asthma"], medicines=["salbutamol"],
+                                allergies=["penicillin"])
+        self.assertEqual(res.status_code, 200)
+        saved = self.fake.history_saves[-1]
+        self.assertEqual(saved["patient"], "pat-1")
+        self.assertEqual(saved["conditions"], [{"name": "asthma"}])
+        self.assertEqual(saved["medicines"], [{"name": "salbutamol"}])
+        self.assertEqual(saved["allergies"], [{"substance": "penicillin"}])
+        profile = res.json()["profile"]
+        self.assertEqual(profile["allergies"], ["penicillin"])
+        self.assertEqual(profile["conditions"], ["asthma"])
+
+    def test_allergies_and_none_known_refused(self):
+        self.login()
+        res = self.make_profile(allergies=["sulfa"], no_known_allergies=True)
+        self.assertEqual(res.status_code, 422)
+        self.assertEqual(self.fake.history_saves, [])
+
+    def test_check_saves_new_readings_symptoms_and_allergies(self):
+        self.login()
+        self.make_profile(allergies=["penicillin"])
+        data = self.client.post("/api/v1/me/checks", headers=H, json={
+            "readings": {"temperature_c": "38.4", "pulse": "104", "respiratory_rate": "22"},
+            "structured_symptoms": [
+                {"code": "fever", "name": "Fever", "present": True},
+                {"name": "tummy ache"},
+                {"code": "blood-in-stool", "name": "Blood in stool", "present": False},
+            ]}).json()
+        self.assertTrue(data["saved"], data.get("save_error"))
+        self.assertEqual(data["safety"]["level"], "URGENT")  # fever + fast pulse
+        visit = self.fake.visits[0]
+        self.assertEqual(visit["respiratory_rate"], 22.0)
+        self.assertEqual(visit["allergies"], ["penicillin"])
+        codes = [(x["code"], x["present"]) for x in self.fake.visit_symptoms]
+        self.assertEqual(codes, [("fever", True), ("abdominal-pain", True),
+                                 ("blood-in-stool", False)])
+        self.assertEqual(self.fake.visit_symptoms[1]["entered_as"], "tummy ache")
+        self.assertEqual(self.fake.assessments[0]["visit_id"], "v1")
+
+        visits = self.client.get("/api/v1/me/history").json()["visits"]
+        self.assertEqual(len(visits[0]["visit_symptoms"]), 3)
+
+    def test_structured_danger_symptom_is_urgent(self):
+        self.login()
+        self.make_profile()
+        data = self.client.post("/api/v1/me/checks", headers=H, json={
+            "readings": {}, "structured_symptoms": [{"code": "chest-pain", "name": "Chest pain"}]
+        }).json()
+        self.assertEqual(data["safety"]["level"], "URGENT")
+
+    def test_too_many_symptoms_refused(self):
+        self.login()
+        self.make_profile()
+        res = self.client.post("/api/v1/me/checks", headers=H, json={
+            "readings": {}, "structured_symptoms": [{"name": f"s{i}"} for i in range(61)]})
+        self.assertEqual(res.status_code, 422)
+
+    def test_unknown_symptom_code_refused(self):
+        self.login()
+        self.make_profile()
+        res = self.client.post("/api/v1/me/checks", headers=H, json={
+            "readings": {}, "structured_symptoms": [{"name": "x", "code": "made-up"}]})
+        self.assertEqual(res.status_code, 422)
 
 
 if __name__ == "__main__":

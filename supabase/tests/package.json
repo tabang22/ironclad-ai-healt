@@ -1,0 +1,12 @@
+{
+  "name": "ironclad-database-tests",
+  "private": true,
+  "description": "Tests the Supabase database design (tables + security rules) on a practice copy of Postgres running on this computer.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1"
+  }
+}

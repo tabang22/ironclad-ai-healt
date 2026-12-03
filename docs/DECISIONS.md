@@ -170,3 +170,42 @@ Yes / No / not-asked picker.
 renaming can never hide a danger sign from the safety rules.
 **New tool:** PyYAML (reads the YAML files).
 
+### D19. Richer record in the database; history is never deleted; saves are all-or-nothing
+**Decided by:** founder, 2026-12-03 (Stage 1c + 1d).
+**What:** migration `0002_richer_patient_record.sql` adds:
+- breathing rate, alertness and extra oxygen to visits, plus snapshots
+  of allergies and risk factors at each visit;
+- `visit_symptoms` and `visit_exam_findings` (permanent, like visits;
+  details can be added only by the person who recorded the visit, within
+  an hour; only staff add examination findings);
+- `patient_conditions`, `patient_medicines`, `patient_allergies`: never
+  deleted. A stopped item gets an end date; a mistake is marked "entered
+  in error". A dose change ends the old entry and adds a new one;
+- `record_visit()` and `save_patient_history()`, which save everything
+  in one go and run as the logged-in user, so all security rules apply.
+The database design is now tested automatically on a practice Postgres
+database (`supabase/tests/`, PGlite), including the security rules.
+**1d:** the engine's Supabase settings were moved to `engine/.env` (the
+address had `/rest/v1/` wrongly on the end; the engine now ignores that
+mistake).
+**Why:** clinicians need a patient's history over time (what was
+stopped, when a dose changed), and infection matching needs symptoms
+stored one per row with their codes. Half-saved checks would be
+misleading, so saving is all or nothing.
+
+### D20. A proper "email confirmed" page and an Ironclad-branded sign-up email
+**Decided by:** founder, 2026-12-03.
+**What:** the link in the sign-up email now returns people to
+`/app/confirmed`, an Ironclad page that confirms success (with a Log in
+button) or explains an expired link. The page removes the login codes
+Supabase adds to the address bar and does not use them; people log in
+normally. The return address comes from `PUBLIC_APP_URL` in
+`engine/.env` (or the current address on this computer) and must be in
+Supabase's allowed Redirect URLs. A branded email template is in
+`supabase/templates/confirm-signup.html`.
+**Why:** the app will be shown to government partners; a broken page
+after sign-up, or an email branded "Supabase", is not acceptable.
+**Later (Stage 9):** a custom email sender (SMTP) so emails come from an
+Ironclad address; Supabase's built-in sender is limited to a few emails
+per hour and is meant for testing only.
+

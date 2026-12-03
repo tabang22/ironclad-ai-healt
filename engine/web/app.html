@@ -78,6 +78,14 @@
         <label>Current medicines <span class="hint">(comma separated)</span>
           <input name="medicines" type="text" maxlength="600">
         </label>
+        <label>Allergies <span class="hint">(comma separated, e.g. penicillin)</span>
+          <input name="allergies" type="text" maxlength="600">
+        </label>
+        <label class="check">
+          <input name="no_known_allergies" type="checkbox"> I have no known allergies
+        </label>
+        <p class="hint">If you stop a medicine, remove it here. It stays in your
+          history with the date it was stopped.</p>
         <p id="profile-msg" class="form-error" role="alert" hidden></p>
         <button type="submit" class="btn btn-primary btn-wide">Save profile</button>
       </form>
@@ -129,14 +137,24 @@
           <label class="check">
             <input name="blood_sugar_hi" type="checkbox"> Sugar meter shows "HI"
           </label>
-          <label>Weight (kg)
-            <input name="weight_kg" type="text" inputmode="decimal" maxlength="5">
-          </label>
+          <div class="row">
+            <label>Weight (kg)
+              <input name="weight_kg" type="text" inputmode="decimal" maxlength="5">
+            </label>
+            <label>Breaths per minute
+              <input name="respiratory_rate" type="text" inputmode="numeric" maxlength="3">
+            </label>
+          </div>
         </fieldset>
 
         <fieldset class="card">
           <legend>Symptoms</legend>
-          <label>How do you feel?
+          <p class="hint">For each symptom, tap Yes or No if you know. Leave it on
+            &mdash; if you are not sure.</p>
+          <div id="symptom-picker" class="symptom-picker">
+            <p class="hint">Loading symptom list...</p>
+          </div>
+          <label>Anything else? <span class="hint">(in your own words)</span>
             <textarea name="symptoms" rows="3" maxlength="1000"
               placeholder="e.g. headache, blurred vision, no chest pain"></textarea>
           </label>

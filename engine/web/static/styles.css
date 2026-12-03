@@ -188,6 +188,10 @@ input[aria-invalid="true"] { border-color: var(--urgent); }
 .btn-primary { background: var(--accent); color: #fff; }
 .btn-secondary { background: transparent; color: var(--accent); border-color: var(--accent); }
 .btn-wide { width: 100%; margin-bottom: 20px; }
+a.btn {  /* links that look like buttons */
+  display: flex; align-items: center; justify-content: center;
+  box-sizing: border-box; text-decoration: none; margin-top: 16px;
+}
 
 .form-error {
   padding: 10px 12px;

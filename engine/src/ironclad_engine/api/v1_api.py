@@ -13,6 +13,7 @@ X-Ironclad header, which other websites cannot add without permission.
 """
 from __future__ import annotations
 
+import os
 import re
 from datetime import date
 from typing import Any, Literal, Optional
@@ -39,13 +40,16 @@ PATIENT_BANNERS = {
 }
 DISCLAIMER = "This is a suggestion, not a diagnosis."
 
-PROFILE_FIELDS = "id,full_name,date_of_birth,sex,conditions,medicines"
+PROFILE_FIELDS = "id,full_name,date_of_birth,sex,conditions,medicines,no_known_allergies"
 HISTORY_FIELDS = (
     "id,recorded_at,age_years,pregnant,pregnancy_weeks,bp_systolic,bp_diastolic,"
     "pulse,temperature_c,blood_sugar_mmol,blood_sugar_hi,oxygen_pct,weight_kg,"
+    "respiratory_rate,consciousness,on_oxygen,allergies,no_known_allergies,"
     "symptoms,duration,"
+    "visit_symptoms(code,name,present,site,duration_days,severity,entered_as),"
     "assessments(id,created_at,level,banner,reasons,reading_problems,notes,missing,rules_version)"
 )
+MAX_SYMPTOMS = 60
 SA_ID = re.compile(r"[0-9]{13}")
 
 
@@ -108,6 +112,8 @@ class ProfileIn(BaseModel):
     sex: Optional[Literal["F", "M"]] = None
     conditions: list[str] = Field(default_factory=list, max_length=30)
     medicines: list[str] = Field(default_factory=list, max_length=30)
+    allergies: list[str] = Field(default_factory=list, max_length=30)
+    no_known_allergies: bool = False
 
 
 def _clean_list(items: list[str]) -> list[str]:
@@ -117,10 +123,20 @@ def _clean_list(items: list[str]) -> list[str]:
 # ------------------------------------------------------------ helpers
 
 def _get_profile(token: str) -> Optional[dict[str, Any]]:
+    """The user's own patient record, with their current allergies."""
     uid = sb.token_claims(token)["sub"]
     rows = sb.request("GET", "/rest/v1/patients", token=token,
                       params={"user_id": f"eq.{uid}", "select": PROFILE_FIELDS})
-    return rows[0] if rows else None
+    if not rows:
+        return None
+    profile = rows[0]
+    allergies = sb.request("GET", "/rest/v1/patient_allergies", token=token, params={
+        "patient_id": f"eq.{profile['id']}", "ended_at": "is.null",
+        "entered_in_error": "is.false", "select": "substance,reaction,severity",
+        "order": "recorded_at.asc",
+    }) or []
+    profile["allergies"] = [a["substance"] for a in allergies]
+    return profile
 
 
 def age_on(dob: date, today: date) -> float:
@@ -134,10 +150,23 @@ def status() -> dict[str, Any]:
     return {"supabase_configured": sb.configured(), "rules_version": RULES_VERSION}
 
 
+def confirm_page_url(request: Request) -> str:
+    """Where the link in the sign-up email should take people.
+
+    Uses PUBLIC_APP_URL from engine/.env (the address people use to open
+    the app, e.g. https://app.example.org) or, if not set, the address of
+    this request. Supabase only follows it if it is in the project's list
+    of allowed Redirect URLs, so a forged address cannot be used.
+    """
+    base = os.environ.get("PUBLIC_APP_URL", "").strip().rstrip("/") or         str(request.base_url).rstrip("/")
+    return f"{base}/app/confirmed"
+
+
 @router.post("/auth/signup")
 def signup(request: Request, response: Response, body: Credentials) -> dict[str, Any]:
     try:
         data = sb.request("POST", "/auth/v1/signup",
+                          params={"redirect_to": confirm_page_url(request)},
                           json_body={"email": body.email.strip(), "password": body.password})
     except sb.SupabaseError as exc:
         raise HTTPException(status_code=400 if exc.status < 500 else 502, detail=exc.message)
@@ -190,22 +219,33 @@ def save_profile(request: Request, response: Response, body: ProfileIn) -> dict[
         raise HTTPException(status_code=422, detail="Do not enter an ID number in the name.")
     if not (date(1900, 1, 1) <= body.date_of_birth <= date.today()):
         raise HTTPException(status_code=422, detail="Please check the date of birth.")
+    allergies = _clean_list(body.allergies)
+    if allergies and body.no_known_allergies:
+        raise HTTPException(status_code=422,
+                            detail="You listed allergies and also ticked 'no known allergies'.")
     fields = {
         "full_name": name,
         "date_of_birth": body.date_of_birth.isoformat(),
         "sex": body.sex,
-        "conditions": _clean_list(body.conditions),
-        "medicines": _clean_list(body.medicines),
     }
     existing = _get_profile(token)
     if existing:
         rows = sb.request("PATCH", "/rest/v1/patients", token=token, json_body=fields,
-                          params={"id": f"eq.{existing['id']}", "select": PROFILE_FIELDS},
+                          params={"id": f"eq.{existing['id']}", "select": "id"},
                           prefer="return=representation")
     else:
         rows = sb.request("POST", "/rest/v1/patients", token=token, json_body=fields,
-                          params={"select": PROFILE_FIELDS}, prefer="return=representation")
-    return {"profile": rows[0] if rows else None}
+                          params={"select": "id"}, prefer="return=representation")
+    # Conditions, medicines and allergies are history: items no longer
+    # listed are ended (kept, with a date), never deleted. Migration 0002.
+    sb.request("POST", "/rest/v1/rpc/save_patient_history", token=token, json_body={
+        "patient": rows[0]["id"],
+        "conditions": [{"name": c} for c in _clean_list(body.conditions)],
+        "medicines": [{"name": m} for m in _clean_list(body.medicines)],
+        "allergies": [{"substance": a} for a in allergies],
+        "no_known_allergies": body.no_known_allergies,
+    })
+    return {"profile": _get_profile(token)}
 
 
 # ------------------------------------------------------------ checks
@@ -231,7 +271,13 @@ def new_check(request: Request, response: Response,
         "duration": str(payload.get("duration") or "")[:200],
         "conditions": profile.get("conditions") or [],
         "medicines": profile.get("medicines") or [],
+        "allergies": profile.get("allergies") or [],
+        "no_known_allergies": bool(profile.get("no_known_allergies")),
+        "structured_symptoms": payload.get("structured_symptoms") or [],
     }
+    if not isinstance(data["structured_symptoms"], list) or \
+            len(data["structured_symptoms"]) > MAX_SYMPTOMS:
+        raise HTTPException(status_code=422, detail="Too many symptoms in one check.")
     try:
         patient = prepare_patient(data)
     except (ValueError, TypeError) as exc:
@@ -248,20 +294,34 @@ def new_check(request: Request, response: Response,
     saved, save_error = False, None
     r = patient.readings
     try:
-        visits = sb.request("POST", "/rest/v1/visits", token=token, prefer="return=representation",
-                            params={"select": "id,recorded_at"}, json_body={
-            "patient_id": profile["id"],
-            "pregnant": patient.pregnant,
-            "pregnancy_weeks": patient.pregnancy_weeks,
-            "bp_systolic": r.bp_systolic, "bp_diastolic": r.bp_diastolic,
-            "pulse": r.pulse, "temperature_c": r.temperature_c,
-            "blood_sugar_mmol": r.blood_sugar_mmol, "blood_sugar_hi": r.blood_sugar_hi,
-            "oxygen_pct": r.oxygen_pct, "weight_kg": r.weight_kg,
-            "symptoms": patient.symptoms, "duration": patient.duration,
-            "conditions": patient.condition_names, "medicines": patient.medicine_names,
+        # One call saves the visit and its symptoms together (all or nothing).
+        visit_id = sb.request("POST", "/rest/v1/rpc/record_visit", token=token, json_body={
+            "visit": {
+                "patient_id": profile["id"],
+                "pregnant": patient.pregnant,
+                "pregnancy_weeks": patient.pregnancy_weeks,
+                "bp_systolic": r.bp_systolic, "bp_diastolic": r.bp_diastolic,
+                "pulse": r.pulse, "temperature_c": r.temperature_c,
+                "blood_sugar_mmol": r.blood_sugar_mmol, "blood_sugar_hi": r.blood_sugar_hi,
+                "oxygen_pct": r.oxygen_pct, "weight_kg": r.weight_kg,
+                "respiratory_rate": r.respiratory_rate, "consciousness": r.consciousness,
+                "on_oxygen": r.on_oxygen,
+                "symptoms": patient.symptoms, "duration": patient.duration,
+                "conditions": patient.condition_names, "medicines": patient.medicine_names,
+                "allergies": [a.substance for a in patient.allergies],
+                "no_known_allergies": patient.no_known_allergies,
+                "risk_factors": patient.risk_factors,
+            },
+            "symptoms": [
+                {"code": s.code, "name": s.name, "present": s.present, "site": s.site,
+                 "duration_days": s.duration_days, "severity": s.severity,
+                 "onset": s.onset, "notes": s.notes, "entered_as": s.entered_as}
+                for s in patient.structured_symptoms
+            ],
+            "exam_findings": [],  # patients do not examine themselves
         })
         sb.request("POST", "/rest/v1/assessments", token=token, json_body={
-            "visit_id": visits[0]["id"],
+            "visit_id": visit_id,
             "audience": "patient",
             "level": level,
             "banner": safety["banner"],

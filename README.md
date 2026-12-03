@@ -22,7 +22,7 @@ replace a doctor.
 | [mobile/](mobile/) | Expo app (TypeScript) for health workers and patients. | Planned (Stages 6–7) |
 | [supabase/](supabase/) | Database tables and security rules. | 0001 exists; more from Stage 1 |
 | [docs/](docs/) | Roadmap, architecture, decisions and safety rules. | Working |
-| `.github/workflows/` | Automatic tests on GitHub for every change. | Ready |
+| `.github/workflows/` | Automatic tests on GitHub for every change (engine and database). | Ready |
 
 Start with [docs/ROADMAP.md](docs/ROADMAP.md), then
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -30,11 +30,13 @@ Start with [docs/ROADMAP.md](docs/ROADMAP.md), then
 ## Run V1 (patient app)
 
 1. In Supabase (supabase.com), create a project. In **SQL Editor**, paste and
-   run [supabase/migrations/0001_initial_schema.sql](supabase/migrations/0001_initial_schema.sql) once.
+   run each file in [supabase/migrations/](supabase/migrations/) **once, in
+   number order** (0001, then 0002, ...). Run only the ones not yet applied.
 2. For quick testing: **Authentication > Sign In / Providers > Email**, turn
    off "Confirm email". (Otherwise each new account must click the email link.)
 3. Copy `engine/.env.example` to `engine/.env` and fill in `SUPABASE_URL`
-   and `SUPABASE_PUBLISHABLE_KEY` (Project Settings > API).
+   (the project address, e.g. `https://abcd.supabase.co`, **without**
+   `/rest/v1` at the end) and `SUPABASE_PUBLISHABLE_KEY` (Project Settings > API).
 4. Double-click `engine/start.bat` and open http://localhost:8000/app
 
 The original clinician page is still at http://localhost:8000

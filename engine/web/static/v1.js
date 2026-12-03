@@ -154,6 +154,8 @@ function fillProfile(p) {
   for (const r of f.sex) r.checked = r.value === p?.sex;
   f.conditions.value = (p?.conditions || []).join(", ");
   f.medicines.value = (p?.medicines || []).join(", ");
+  f.allergies.value = (p?.allergies || []).join(", ");
+  f.no_known_allergies.checked = Boolean(p?.no_known_allergies);
   updateAge();
 }
 function updateAge() {
@@ -176,6 +178,8 @@ profileForm.addEventListener("submit", async (e) => {
       sex: f.sex.value || null,
       conditions: splitList(f.conditions.value),
       medicines: splitList(f.medicines.value),
+      allergies: splitList(f.allergies.value),
+      no_known_allergies: f.no_known_allergies.checked,
     });
     state.profile = res.profile;
     prepareCheck();
@@ -188,10 +192,64 @@ profileForm.addEventListener("submit", async (e) => {
 // ------------------------------------------------------------ 3 + 4. check
 const checkForm = $("#check-form");
 const NUMERIC = ["pregnancy_weeks", "bp_systolic", "bp_diastolic", "pulse",
-  "temperature_c", "blood_sugar_mmol", "oxygen_pct", "weight_kg"];
+  "temperature_c", "blood_sugar_mmol", "oxygen_pct", "weight_kg", "respiratory_rate"];
+
+// Symptom list from the engine (knowledge/findings/symptoms.yaml).
+let symptomList = [];
+const CATEGORY_NAMES = {
+  general: "General", respiratory: "Chest and breathing",
+  gastrointestinal: "Stomach and bowel", neurological: "Head and nerves",
+  urinary: "Urine", skin: "Skin",
+};
+function symptomRow(s) {
+  const group = `sym:${s.id}`;
+  const choice = (val, text, checked = false) => {
+    const input = el("input");
+    input.type = "radio"; input.name = group; input.value = val;
+    input.checked = checked; input.defaultChecked = checked;
+    return el("label", {}, [input, el("span", { text })]);
+  };
+  const row = el("div", { className: "symptom-row" }, [
+    el("span", { className: "name", text: s.name }),
+    el("div", { className: "segmented" }, [
+      choice("yes", "Yes"), choice("no", "No"), choice("", "\u2014", true)]),
+  ]);
+  row.querySelector(".segmented").setAttribute("aria-label", s.name);
+  row.addEventListener("change", () => row.classList.toggle("yes", value(group) === "yes"));
+  return row;
+}
+async function loadSymptoms() {
+  const box = $("#symptom-picker");
+  try {
+    const res = await fetch("/api/symptoms", { cache: "no-store" });
+    if (!res.ok) throw new Error();
+    symptomList = (await res.json()).symptoms;
+  } catch {
+    box.replaceChildren(el("p", { className: "hint",
+      text: "Symptom list not available. Describe how you feel below." }));
+    return;
+  }
+  const groups = new Map();
+  for (const s of symptomList) {
+    if (!groups.has(s.category)) groups.set(s.category, []);
+    groups.get(s.category).push(s);
+  }
+  box.replaceChildren(...[...groups].map(([cat, items]) =>
+    el("div", { className: "symptom-group" }, [
+      el("h3", { text: CATEGORY_NAMES[cat] || cat }), ...items.map(symptomRow)])));
+}
+function pickedSymptoms() {
+  const out = [];
+  for (const s of symptomList) {
+    const v = checkForm.elements[`sym:${s.id}`]?.value || "";
+    if (v === "yes" || v === "no") out.push({ code: s.id, name: s.name, present: v === "yes" });
+  }
+  return out;
+}
 
 function prepareCheck() {
   checkForm.reset();
+  for (const row of document.querySelectorAll(".symptom-row.yes")) row.classList.remove("yes");
   for (const n of NUMERIC) checkForm.elements[n].setAttribute("aria-invalid", "false");
   updatePregnancy();
   showMsg("#check-msg", "");
@@ -203,7 +261,7 @@ function updatePregnancy() {
 }
 checkForm.addEventListener("change", updatePregnancy);
 
-function value(name) { return checkForm.elements[name].value.trim(); }
+function value(name) { return (checkForm.elements[name]?.value || "").trim(); }
 
 function validateCheck() {
   let firstBad = null;
@@ -239,9 +297,11 @@ checkForm.addEventListener("submit", async (e) => {
       blood_sugar_mmol: checkForm.elements.blood_sugar_hi.checked ? "HI" : value("blood_sugar_mmol"),
       oxygen_pct: value("oxygen_pct"),
       weight_kg: value("weight_kg"),
+      respiratory_rate: value("respiratory_rate"),
     },
     symptoms: value("symptoms"),
     duration: value("duration"),
+    structured_symptoms: pickedSymptoms(),
   };
   const btn = $("#btn-check");
   btn.disabled = true;
@@ -286,6 +346,7 @@ const METRICS = [
   { title: "Pulse", unit: "beats/min", series: [{ key: "pulse" }] },
   { title: "Blood sugar", unit: "mmol/L", series: [{ key: "blood_sugar_mmol" }] },
   { title: "Oxygen", unit: "%", series: [{ key: "oxygen_pct" }] },
+  { title: "Breathing rate", unit: "breaths/min", series: [{ key: "respiratory_rate" }] },
   { title: "Temperature", unit: "°C", series: [{ key: "temperature_c" }] },
   { title: "Weight", unit: "kg", series: [{ key: "weight_kg" }] },
 ];
@@ -329,6 +390,7 @@ function historyItem(v) {
   if (v.blood_sugar_hi) readings.push("Sugar HI");
   else if (v.blood_sugar_mmol != null) readings.push(`Sugar ${v.blood_sugar_mmol}`);
   if (v.oxygen_pct != null) readings.push(`Oxygen ${v.oxygen_pct}%`);
+  if (v.respiratory_rate != null) readings.push(`Breathing ${v.respiratory_rate}/min`);
   if (v.weight_kg != null) readings.push(`${v.weight_kg} kg`);
 
   const head = el("div", { className: "history-head" }, [
@@ -337,7 +399,12 @@ function historyItem(v) {
   ]);
   const item = el("div", { className: "card history-item" }, [head]);
   if (readings.length) item.appendChild(el("p", { text: readings.join(" · ") }));
-  if (v.symptoms) item.appendChild(el("p", { className: "muted", text: `Symptoms: ${v.symptoms}` }));
+  const ticked = v.visit_symptoms || [];
+  const yes = ticked.filter((s) => s.present).map((s) => s.name);
+  const no = ticked.filter((s) => !s.present).map((s) => s.name);
+  if (yes.length) item.appendChild(el("p", { text: `Has: ${yes.join(", ")}` }));
+  if (no.length) item.appendChild(el("p", { className: "muted", text: `Does not have: ${no.join(", ")}` }));
+  if (v.symptoms) item.appendChild(el("p", { className: "muted", text: `In own words: ${v.symptoms}` }));
   if (a?.reasons?.length) item.appendChild(list(a.reasons.map(stripLevel)));
   return item;
 }
@@ -411,4 +478,5 @@ for (const b of document.querySelectorAll("#tabs button")) {
   });
 }
 
+loadSymptoms();
 start();

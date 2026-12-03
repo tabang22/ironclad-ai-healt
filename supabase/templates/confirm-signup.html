@@ -1,0 +1,40 @@
+<!--
+  Ironclad Health - "Confirm signup" email.
+  Paste into Supabase: Authentication > Emails > Templates > Confirm signup
+  Subject line:  Confirm your Ironclad Health account
+  {{ .ConfirmationURL }} is filled in by Supabase with the person's own link.
+  Emails need styles written on each tag (many email programs ignore <style>).
+-->
+<div style="margin:0;padding:24px 12px;background:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#14202e;">
+  <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #d5dbe3;">
+    <div style="background:#0f2a44;color:#ffffff;padding:18px 24px;">
+      <div style="font-size:16px;font-weight:bold;letter-spacing:1px;">IRONCLAD HEALTH</div>
+      <div style="font-size:12px;opacity:0.8;">Intelligence before deterioration.</div>
+    </div>
+    <div style="padding:24px;">
+      <h1 style="font-size:20px;margin:0 0 12px;">Confirm your email address</h1>
+      <p style="font-size:15px;line-height:1.5;margin:0 0 20px;">
+        Thank you for creating an Ironclad Health account. Please confirm that
+        this email address belongs to you.
+      </p>
+      <p style="margin:0 0 24px;">
+        <a href="{{ .ConfirmationURL }}"
+           style="display:inline-block;background:#1d6fd6;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:14px 22px;border-radius:10px;">
+          Confirm my email
+        </a>
+      </p>
+      <p style="font-size:13px;line-height:1.5;color:#5b6878;margin:0 0 8px;">
+        If you did not create this account, you can ignore this email. No
+        account will be activated.
+      </p>
+      <p style="font-size:13px;line-height:1.5;color:#5b6878;margin:0;">
+        This link works once and expires after a while. If it has expired,
+        sign up again with the same email address to get a new one.
+      </p>
+    </div>
+    <div style="padding:14px 24px;background:#f3f5f8;font-size:12px;color:#5b6878;line-height:1.5;">
+      Ironclad Health is a test version and is not yet approved for clinical use.
+      In an emergency call 10177 for an ambulance, or 112 from a mobile phone.
+    </div>
+  </div>
+</div>

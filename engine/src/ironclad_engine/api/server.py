@@ -108,6 +108,12 @@ def index() -> FileResponse:
     return FileResponse(WEB_DIR / "index.html", headers={"Cache-Control": "no-cache"})
 
 
+@app.get("/app/confirmed", include_in_schema=False)
+def email_confirmed() -> FileResponse:
+    """Where Supabase sends people after they click the link in their sign-up email."""
+    return FileResponse(WEB_DIR / "confirmed.html", headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/app", include_in_schema=False)
 def patient_app() -> FileResponse:
     """V1 patient app: register, profile, checks, history and trends."""
