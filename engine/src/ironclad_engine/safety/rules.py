@@ -18,7 +18,7 @@ from ..models.patient import Patient
 
 # Increase when any limit or rule changes. Stored with every saved
 # assessment (see docs/SAFETY.md).
-RULES_VERSION = "2026.12-draft1"
+RULES_VERSION = "2026.12-draft2"  # draft2: structured symptoms, exam findings and alertness also checked
 
 URGENT_BANNER ="URGENT: See this patient now. Think about sending to hospital."
 PRIORITY_BANNER = "PRIORITY: The doctor should see this patient today."
@@ -268,7 +268,8 @@ def _missing(p: Patient) -> list[str]:
 def assess(p: Patient) -> Assessment:
     a = Assessment()
     v = _clean_readings(p, a)
-    a.signs_found = signs = detect_signs(p.symptoms)
+    # Free text + structured symptoms + exam findings + alertness (see Patient.symptom_text)
+    a.signs_found = signs = detect_signs(p.symptom_text())
     a.missing = _missing(p)
 
     sbp, dbp = v["bp_systolic"], v["bp_diastolic"]
@@ -311,7 +312,7 @@ def assess(p: Patient) -> Assessment:
     # --- Oxygen
     if spo2 is not None and spo2 < LOW_OXYGEN:
         reason = f"Oxygen {spo2:g}% is under {LOW_OXYGEN}%."
-        if any("copd" in c.lower() for c in p.conditions):
+        if any("copd" in c.lower() for c in p.condition_names):
             reason += " Patient has COPD; their usual level may be lower."
         a.urgent(reason)
 

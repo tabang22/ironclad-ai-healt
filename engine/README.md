@@ -139,6 +139,33 @@ python -m unittest -v
 Leave out any reading that was not measured. Blood sugar can be `"HI"`
 if the meter shows HI.
 
+### Richer record (Stage 1a, all optional)
+
+A full example is in
+[examples/structured_abdominal_pain.json](examples/structured_abdominal_pain.json)
+(made-up patient).
+
+| Field | What it holds |
+|---|---|
+| `readings.respiratory_rate` | Breaths per minute |
+| `readings.consciousness` | Alertness: `alert`, `new confusion`, `voice`, `pain` or `unresponsive` (the ACVPU scale) |
+| `readings.on_oxygen` | `true` if the patient is receiving extra oxygen |
+| `structured_symptoms` | List of symptoms: `name`, `present` (false = asked and absent), `site`, `duration_days`, `severity` (`mild`/`moderate`/`severe`), `onset`, `notes` |
+| `exam_findings` | What the health worker found: `name`, `present`, `site`, `detail` |
+| `conditions` | Plain names, or `name`, `status` (`active`/`past`/`unknown`), `since_year`, `notes` |
+| `medicines` | Plain names, or `name`, `dose`, `frequency`, `notes` |
+| `allergies` | Plain names, or `substance`, `reaction`, `severity` |
+| `no_known_allergies` | `true` only if the patient was asked and has none |
+| `risk_factors` | List, e.g. `"smoker"`, `"recent travel"` |
+
+Misspelt field names and values outside the allowed lists are refused
+with a clear message, so mistakes are never silently ignored.
+
+The safety rules check danger words in the free text **and** in every
+structured symptom and examination finding marked present. Reduced
+alertness is passed on as "confusion" or "very drowsy". Breathing rate
+is recorded and sent to Claude, but is not scored until Stage 2.
+
 ## Privacy
 
 - There is no field for the patient's name or SA ID number. Do not type

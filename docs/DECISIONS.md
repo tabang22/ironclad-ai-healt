@@ -122,3 +122,20 @@ when, and a clinician approves every change.
 out". No percentages.
 **Why:** percentages without validated data would look precise but be
 made up. Bands show uncertainty honestly.
+
+### D16. Structured patient record; every symptom source reaches the safety rules
+**Decided by:** founder, 2026-12-03 (Stage 1a).
+**What:** the patient record gains breathing rate, alertness (ACVPU),
+extra oxygen, structured symptoms (including symptoms asked about and
+absent), examination findings, structured conditions, medicines,
+allergies and risk factors. All are optional; old files still load.
+The safety rules now check danger words in free text **and** in
+structured symptoms and examination findings, and treat "new confusion"
+as confusion and "voice / pain / unresponsive" as very drowsy.
+`RULES_VERSION` raised to `2026.12-draft2`.
+**Why:** a danger sign must be caught however it was entered. Without
+this, a symptom picked from a list would have been invisible to the
+rules.
+**Needs clinician check:** the alertness-to-danger-word mapping (marked
+`[CHECK]` in `models/patient.py`). Breathing rate is not scored until
+Stage 2.

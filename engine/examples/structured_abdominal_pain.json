@@ -1,0 +1,32 @@
+{
+  "file_number": "TEST-STRUCT-01",
+  "age": 34,
+  "sex": "F",
+  "pregnant": false,
+  "readings": {
+    "bp": "112/70",
+    "pulse": 104,
+    "respiratory_rate": 20,
+    "temperature_c": 38.4,
+    "oxygen_pct": 98,
+    "on_oxygen": false,
+    "consciousness": "alert"
+  },
+  "symptoms": "stomach pain since yesterday, vomiting and runny stools",
+  "duration": "1 day",
+  "structured_symptoms": [
+    {"name": "abdominal pain", "site": "lower right", "severity": "severe", "onset": "gradual", "duration_days": 1},
+    {"name": "vomiting", "duration_days": 1, "notes": "3 times"},
+    {"name": "diarrhoea", "duration_days": 1},
+    {"name": "fever", "duration_days": 1},
+    {"name": "blood in stool", "present": false}
+  ],
+  "exam_findings": [
+    {"name": "tenderness", "site": "lower right abdomen", "detail": "on light touch"},
+    {"name": "rigid abdomen", "present": false}
+  ],
+  "conditions": [{"name": "asthma", "status": "active", "since_year": 2010}],
+  "medicines": [{"name": "salbutamol inhaler", "frequency": "when needed"}],
+  "allergies": [{"substance": "penicillin", "reaction": "rash", "severity": "moderate"}],
+  "risk_factors": ["recent travel"]
+}

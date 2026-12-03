@@ -258,7 +258,7 @@ def new_check(request: Request, response: Response,
             "blood_sugar_mmol": r.blood_sugar_mmol, "blood_sugar_hi": r.blood_sugar_hi,
             "oxygen_pct": r.oxygen_pct, "weight_kg": r.weight_kg,
             "symptoms": patient.symptoms, "duration": patient.duration,
-            "conditions": patient.conditions, "medicines": patient.medicines,
+            "conditions": patient.condition_names, "medicines": patient.medicine_names,
         })
         sb.request("POST", "/rest/v1/assessments", token=token, json_body={
             "visit_id": visits[0]["id"],

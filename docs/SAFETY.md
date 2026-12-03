@@ -31,7 +31,8 @@ ship.
 ## Before any real patient
 
 - [ ] A doctor has reviewed and signed off every limit marked `[CHECK]`
-      in `engine/src/ironclad_engine/safety/rules.py` and every prompt in
+      in `engine/src/ironclad_engine/safety/rules.py` and
+      `engine/src/ironclad_engine/models/patient.py`, and every prompt in
       `engine/prompts/` (today: `system_prompt.md`), plus `symptoms.py`
       once it exists.
 - [ ] POPIA review: consent wording, where data is stored (Supabase
