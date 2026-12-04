@@ -495,3 +495,29 @@ may want fever added (with a source).
 **Rule from now on:** a change to the knowledge base or the ranking must
 keep every case passing. If a case's expected answer is wrong, change
 the case only with a clinician's agreement and say why.
+
+### D32. The AI answers in a fixed form, and every answer is checked (Stage 5a)
+**Decided by:** Ironclad (draft), 2026-12-04, under the founder's
+instruction to start Stage 5. **Check rules need clinician sign-off
+(section J).**
+**What changed:**
+1. **New AI instructions** (`engine/prompts/system_prompt.md`, version
+   `2026.12-p2`). The old ones repeated every danger number in words,
+   which could drift from the code. Now the AI is told the safety
+   check is final and is given the software's results (safety check +
+   possible illnesses) instead.
+2. **Fixed answer form** (structured output): summary; comments on
+   listed illnesses (by exact id); up to 3 other possibilities NOT in
+   the library (clearly labelled); questions to ask; missing
+   information; extra warnings (can only raise concern).
+3. **Automatic checks** (`engine/src/ironclad_engine/ai/checks.py`)
+   before anyone sees the answer: a line is removed if it lowers
+   urgency, sounds like a diagnosis, gives medicine doses or says to
+   stop a medicine, or comments on an illness not in the list. Box sizes
+   are limited. The screen says what was removed and why.
+**Unchanged:** the AI cannot change the danger level or the list; it is
+health workers only (D4); no name, ID or file number is sent; model
+`claude-opus-5-5` with automatic fallback if it declines.
+**Not yet:** an AI key on the server (the founder's decision: it is a
+paid Anthropic account), audit records of each AI answer (5b), and AI
+test runs on the case library (5c, costs money: needs approval).

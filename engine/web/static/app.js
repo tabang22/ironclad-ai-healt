@@ -366,9 +366,39 @@ function renderAi(ai) {
   } else if (ai.error) {
     out.appendChild(el("p", { className: "ai-error", text: ai.error }));
     out.appendChild(el("p", { className: "muted", text: "The safety check above still applies." }));
-  } else {
-    out.textContent = ai.text;
+  } else if (ai.answer) {
+    out.replaceChildren(...aiAnswerParts(ai.answer));
   }
+}
+
+// Stage 5: the AI's checked answer, box by box. Never innerHTML.
+function aiAnswerParts(a) {
+  const parts = [];
+  const section = (title, items) => {
+    if (items && items.length) parts.push(el("h3", { text: title }), list(items));
+  };
+  if (a.extra_warnings && a.extra_warnings.length) {
+    parts.push(el("div", { className: "banner banner-priority" }, [
+      el("div", { text: "Extra warning from the AI (the safety check above still applies)" }),
+      list(a.extra_warnings),
+    ]));
+  }
+  if (a.summary) parts.push(el("p", { className: "ai-summary", text: a.summary }));
+  section("About the possible illnesses above",
+    (a.about_listed || []).map((x) => `${x.name}: ${x.comment}`));
+  section("Other possibilities to consider (not from the Ironclad library - check the guideline)",
+    (a.other_possibilities || []).map((x) => `${x.name}: ${x.reason}`));
+  section("Questions to ask", a.questions_to_ask);
+  section("Missing information", a.missing_information);
+  const removed = (a.checks && a.checks.removed) || [];
+  parts.push(el("p", { className: removed.length ? "news2-warn" : "muted small",
+    text: removed.length
+      ? `Automatic checks removed ${removed.length} item(s) from the AI answer:`
+      : "Automatic checks: passed." }));
+  if (removed.length) parts.push(list(removed));
+  parts.push(el("p", { className: "muted small",
+    text: `${a.disclaimer || ""} (${a.model || "AI"}, instructions ${a.prompt_version || "-"})` }));
+  return parts;
 }
 
 function setBusy(busy, useAi) {

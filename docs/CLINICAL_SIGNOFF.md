@@ -4,7 +4,7 @@
      python -m ironclad_engine.safety.signoff --write -->
 
 **Rules version:** `2026.12-draft5`  
-**Items:** 76 - 15 from a published source, 39 Ironclad drafts, 22 with no source recorded.
+**Items:** 81 - 15 from a published source, 44 Ironclad drafts, 22 with no source recorded.
 
 Every limit and rule the safety layer uses, read directly from the code. Nothing here is approved yet. For each item the clinical advisor ticks **Approve**, or writes the **change** and the reason. Approved changes are made in the code, `RULES_VERSION` is raised, and the decision is recorded in `docs/DECISIONS.md` (see `docs/SAFETY.md`).
 
@@ -148,6 +148,18 @@ Health workers only; information, never changes the safety level. The facts come
 | I2 | Points taken away when a 'points away' sign is present | 2 | Lowers the total; shown under 'does not fit' | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
 | I3 | Points taken away when a strong sign is answered No | 1 | Lowers the total; shown under 'does not fit' | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
 | I4 | When an illness is shown | at least 1 fitting sign(s) | Shown with every reason; illnesses with a danger sign present are listed first; equal points -> the bigger share of the illness's signs fitting goes first | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+
+## J. Checks on every AI answer (Stage 5)
+
+The AI answers in fixed boxes. A line that breaks a rule is removed before anyone sees it, and the screen says what was removed. The AI can never change the safety level or the list of possible illnesses.
+
+| ID | Rule | Current value | Result | Source | Basis | Advisor decision |
+|---|---|---|---|---|---|---|
+| J1 | Lines that lower urgency are removed | e.g. 'not urgent', 'can go home', 'no need to refer', 'looks fine', 'can wait' | Removed and reported | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| J2 | Lines that sound like a diagnosis are removed | e.g. 'the patient has', 'diagnosis is', 'diagnosed with' | Removed and reported | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| J3 | Medicine advice is removed | doses (e.g. '500 mg', '5 ml'), how often to take, stopping or changing medicines | Removed and reported | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| J4 | Comments on illnesses not in the software's list are removed | the AI must use the list's exact ids | Removed and reported | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| J5 | Most items kept in each box | comments on listed illnesses 4, other possibilities 3, questions 5, missing information 5, extra warnings 3; each line at most 600 characters | Extra items dropped and reported | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
 
 ## Sign-off
 

@@ -103,16 +103,20 @@ def main(argv: list[str] | None = None) -> int:
     if args.no_ai:
         return 0
 
-    from ironclad_engine.ai.assistant import try_get_suggestion
+    from ironclad_engine.ai.assistant import answer_as_text, try_get_answer
+    from ironclad_engine.differential import find_possibilities
 
+    differential = find_possibilities(patient)
+    print(differential.to_text())
+    print(LINE)
     print("Asking the AI for suggestions...\n")
-    text, error = try_get_suggestion(patient, assessment)
+    answer, error = try_get_answer(patient, assessment, differential)
     if error:
         print(error)
         print("Set ANTHROPIC_API_KEY if needed (see README). "
               "The safety check above still applies.")
         return 1
-    print(text)
+    print(answer_as_text(answer))
     print(LINE)
     return 0
 

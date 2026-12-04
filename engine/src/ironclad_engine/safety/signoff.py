@@ -20,6 +20,7 @@ from pathlib import Path
 from . import combinations as cmb
 from . import news2 as n2
 from . import rules as r
+from ..ai import checks as ai
 from ..differential import engine as df
 from ..paths import ENGINE_DIR
 from ..trends import changes as ch
@@ -285,7 +286,37 @@ def sections() -> list[Section]:
                  "fitting goes first", "Ironclad decision", DRAFT, ref(D, "MIN_FITTING_SIGNS")),
         ])
 
-    return [single, pregnancy, children, plausible, news, patterns, trends, words, possible]
+    A = "ai.checks"
+    aichecks = Section(
+        "J. Checks on every AI answer (Stage 5)",
+        "The AI answers in fixed boxes. A line that breaks a rule is removed before "
+        "anyone sees it, and the screen says what was removed. The AI can never change "
+        "the safety level or the list of possible illnesses.",
+        [
+            Item("J1", "Lines that lower urgency are removed",
+                 "e.g. 'not urgent', 'can go home', 'no need to refer', 'looks fine', "
+                 "'can wait'", "Removed and reported", "Ironclad decision", DRAFT),
+            Item("J2", "Lines that sound like a diagnosis are removed",
+                 "e.g. 'the patient has', 'diagnosis is', 'diagnosed with'",
+                 "Removed and reported", "Ironclad decision", DRAFT),
+            Item("J3", "Medicine advice is removed",
+                 "doses (e.g. '500 mg', '5 ml'), how often to take, stopping or changing "
+                 "medicines", "Removed and reported", "Ironclad decision", DRAFT),
+            Item("J4", "Comments on illnesses not in the software's list are removed",
+                 "the AI must use the list's exact ids", "Removed and reported",
+                 "Ironclad decision", DRAFT),
+            Item("J5", "Most items kept in each box",
+                 f"comments on listed illnesses {ai.MAX_LISTED}, other possibilities "
+                 f"{ai.MAX_OTHER}, questions {ai.MAX_QUESTIONS}, missing information "
+                 f"{ai.MAX_MISSING}, extra warnings {ai.MAX_WARNINGS}; each line at most "
+                 f"{ai.MAX_TEXT_CHARS} characters", "Extra items dropped and reported",
+                 "Ironclad decision", DRAFT,
+                 ref(A, "MAX_LISTED", "MAX_OTHER", "MAX_QUESTIONS", "MAX_MISSING",
+                     "MAX_WARNINGS", "MAX_TEXT_CHARS")),
+        ])
+
+    return [single, pregnancy, children, plausible, news, patterns, trends, words, possible,
+            aichecks]
 
 
 def all_items() -> list[Item]:

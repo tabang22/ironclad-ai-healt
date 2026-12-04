@@ -55,19 +55,19 @@ class TestCheck(unittest.TestCase):
         self.assertEqual(data["safety"]["level"], "URGENT")
         self.assertTrue(data["safety"]["banner"].startswith("URGENT"))
         self.assertFalse(data["ai"]["requested"])
-        self.assertIsNone(data["ai"]["text"])
+        self.assertIsNone(data["ai"]["answer"])
         self.assertEqual(res.headers["Cache-Control"], "no-store")
 
     def test_with_ai(self):
-        with patch("ironclad_engine.ai.assistant.try_get_suggestion",
-                   return_value=("1. Could be ...", None)) as fake:
+        with patch("ironclad_engine.ai.assistant.try_get_answer",
+                   return_value=({"summary": "Could be ..."}, None)) as fake:
             data = client.post("/api/check", json={**URGENT_PATIENT, "use_ai": True}).json()
         fake.assert_called_once()
-        self.assertEqual(data["ai"]["text"], "1. Could be ...")
+        self.assertEqual(data["ai"]["answer"]["summary"], "Could be ...")
         self.assertIsNone(data["ai"]["error"])
 
     def test_ai_error_still_returns_safety(self):
-        with patch("ironclad_engine.ai.assistant.try_get_suggestion",
+        with patch("ironclad_engine.ai.assistant.try_get_answer",
                    return_value=(None, "AI not available: no API key is set on the server.")):
             data = client.post("/api/check", json=URGENT_PATIENT).json()
         self.assertEqual(data["safety"]["level"], "URGENT")

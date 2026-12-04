@@ -101,16 +101,18 @@ def check(request: Request, response: Response,
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     assessment = assess(patient)
+    differential = find_possibilities(patient)
     result: dict[str, Any] = {
         "safety": assessment.to_dict(),
         # Stage 4: possible illnesses - health workers only (D4), never saved
         # to a patient's own view, never changes the safety level.
-        "possibilities": find_possibilities(patient).to_dict(),
-        "ai": {"requested": use_ai, "text": None, "error": None},
+        "possibilities": differential.to_dict(),
+        "ai": {"requested": use_ai, "answer": None, "error": None},
     }
     if use_ai:
-        text, error = assistant.try_get_suggestion(patient, assessment)
-        result["ai"]["text"] = text
+        # Stage 5: a checked, structured answer; it cannot change the above.
+        answer, error = assistant.try_get_answer(patient, assessment, differential)
+        result["ai"]["answer"] = answer
         result["ai"]["error"] = error
     return result
 

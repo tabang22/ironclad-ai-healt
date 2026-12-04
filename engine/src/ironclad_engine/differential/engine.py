@@ -108,6 +108,29 @@ class Differential:
     error: Optional[str] = None
     note: str = DRAFT_NOTE
 
+    def to_text(self) -> str:
+        """The list as plain text, for the AI (Stage 5)."""
+        lines = ["POSSIBLE ILLNESSES (clinic software, from the Standard Treatment "
+                 "Guidelines; draft, not a diagnosis)"]
+        if self.error:
+            return "\n".join(lines + ["Not available: " + self.error])
+        if not self.possibilities:
+            lines.append("No illness in the knowledge base matches the information given.")
+        for i, x in enumerate(self.possibilities, start=1):
+            lines.append(f"{i}. id={x.id} | {x.name}" + (" | MUST NOT MISS" if x.must_not_miss else ""))
+            lines.append("   Fits: " + (", ".join(e.text for e in x.fits) or "-"))
+            if x.does_not_fit:
+                lines.append("   Does not fit: " + ", ".join(e.text for e in x.does_not_fit))
+            if x.danger_signs:
+                lines.append("   DANGER SIGNS present: " + ", ".join(e.text for e in x.danger_signs))
+            if x.ask_about:
+                lines.append("   Not asked yet: " + ", ".join(x.ask_about))
+            if x.measure:
+                lines.append("   Not measured yet: " + ", ".join(x.measure))
+        if self.not_considered:
+            lines.append("Not considered: " + "; ".join(self.not_considered))
+        return "\n".join(lines)
+
     def to_dict(self) -> dict[str, Any]:
         return {"kb_version": self.kb_version, "note": self.note, "error": self.error,
                 "answered_yes": self.answered_yes, "answered_no": self.answered_no,

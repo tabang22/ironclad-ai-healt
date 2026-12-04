@@ -1,7 +1,7 @@
 // Service worker: lets the app be installed and opens the screen
 // offline. Patient checks (/api/...) always go to the server and are
 // never cached.
-const CACHE = "ironclad-shell-v15";
+const CACHE = "ironclad-shell-v16";
 const SHELL = [
   "/",
   "/static/styles.css",

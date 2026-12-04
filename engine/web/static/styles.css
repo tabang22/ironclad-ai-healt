@@ -221,7 +221,10 @@ a.btn {  /* links that look like buttons */
 .problems { border-color: var(--urgent); }
 .problems h2 { color: var(--urgent); }
 
-.ai-output { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ai-output { overflow-wrap: anywhere; }
+.ai-output h3 { font-size: 0.98rem; margin: 14px 0 4px; }
+.ai-output ul { margin: 0 0 6px; padding-left: 20px; }
+.ai-summary { font-weight: 600; }
 .ai-error { color: var(--priority); font-weight: 600; }
 .muted { color: var(--muted); }
 
