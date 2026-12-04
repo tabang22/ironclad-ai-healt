@@ -37,6 +37,7 @@ ICD10_FORMAT = re.compile(r"^[A-Z][0-9]{2}(\.[0-9A-Z]{1,2})?$")
 LICENCE_STATUSES = ("unchecked", "permitted", "restricted", "refused")
 STRENGTHS = ("strong", "moderate", "weak", "against")
 CATEGORIES = ("infection",)   # first clinical area: fever and infections (D17)
+AGE_GROUPS = ("all", "adults", "children")  # who the source section is written for
 READING_MEASUREMENTS = (
     "bp_systolic", "bp_diastolic", "pulse", "temperature_c", "blood_sugar_mmol",
     "oxygen_pct", "weight_kg", "respiratory_rate", "consciousness",
@@ -48,7 +49,7 @@ SOURCE_KEYS = {"id", "title", "publisher", "edition", "year", "url", "citation",
 SOURCE_REQUIRED = ("id", "title", "publisher", "year", "url", "licence")
 LICENCE_KEYS = {"status", "checked_on", "checked_by", "terms", "notes"}
 
-CONDITION_KEYS = {"id", "name", "category", "icd10", "must_not_miss", "status",
+CONDITION_KEYS = {"id", "name", "category", "icd10", "must_not_miss", "status", "age_group",
                   "findings", "risk_factors", "red_flags", "investigations",
                   "review", "notes"}
 CONDITION_REQUIRED = ("id", "name", "category", "must_not_miss", "status", "findings")
@@ -116,10 +117,12 @@ class Condition:
     icd10: Optional[str] = None
     review: Optional[dict] = None
     notes: str = ""
+    age_group: str = "all"
 
     def to_dict(self) -> dict[str, Any]:
         return {"id": self.id, "name": self.name, "category": self.category,
                 "icd10": self.icd10, "must_not_miss": self.must_not_miss,
+                "age_group": self.age_group,
                 "status": self.status,
                 "findings": [dict(x) for x in self.findings],
                 "risk_factors": [dict(x) for x in self.risk_factors],
@@ -288,6 +291,8 @@ def validate_condition(data: Any, file_id: str, sources: dict[str, Source],
         errors.append(f"{where}: file name must be lower case words joined by '-'.")
     if data.get("category") is not None and data["category"] not in CATEGORIES:
         errors.append(f"{where}: category must be one of {', '.join(CATEGORIES)}.")
+    if data.get("age_group") is not None and data["age_group"] not in AGE_GROUPS:
+        errors.append(f"{where}: age_group must be one of {', '.join(AGE_GROUPS)}.")
     if data.get("must_not_miss") is not None and not isinstance(data["must_not_miss"], bool):
         errors.append(f"{where}: must_not_miss must be true or false.")
     if data.get("icd10") is not None and not (isinstance(data["icd10"], str)
@@ -395,7 +400,8 @@ def load_knowledge_base(root: Path = KNOWLEDGE_DIR) -> KnowledgeBase:
             data["id"], data["name"], data["category"], data["must_not_miss"], data["status"],
             tuple(data.get("findings") or ()), tuple(data.get("risk_factors") or ()),
             tuple(data.get("red_flags") or ()), tuple(data.get("investigations") or ()),
-            data.get("icd10"), data.get("review"), str(data.get("notes") or "").strip()))
+            data.get("icd10"), data.get("review"), str(data.get("notes") or "").strip(),
+            data.get("age_group") or "all"))
 
     if errors:
         raise KnowledgeError("The knowledge base has mistakes:\n- " + "\n- ".join(errors))

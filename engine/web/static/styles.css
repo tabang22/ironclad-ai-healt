@@ -348,6 +348,15 @@ button.pill { border: 0; font: inherit; cursor: pointer; }
 .print-only { display: none; }
 .test-warning a { display: inline-block; margin-top: 4px; font-weight: 600; }
 
+/* Possible illnesses (Stage 4) */
+.card.possibilities { border-left: 5px solid var(--brand, #0f2a44); }
+.possibility { border-top: 1px solid var(--border); padding: 10px 0; }
+.possibility p { margin: 6px 0; }
+.poss-danger { background: var(--urgent-bg); margin: 0 -12px; padding: 10px 12px; border-radius: 6px; }
+.poss-rank { display: inline-block; min-width: 1.6em; height: 1.6em; line-height: 1.6em; text-align: center; border-radius: 50%; background: var(--brand, #0f2a44); color: #fff; font-weight: 700; margin-right: 6px; font-size: 0.85rem; }
+.poss-list { margin: 2px 0 6px; padding-left: 20px; }
+.poss-list li { margin: 2px 0; }
+
 /* Clinician review pack (Stage 3d) */
 .review-block h3 { font-size: 1rem; margin: 16px 0 6px; }
 .review-notes { background: var(--bg, #f4f6f8); padding: 8px 10px; border-radius: 6px; }

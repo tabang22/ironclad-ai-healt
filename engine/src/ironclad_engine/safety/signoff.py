@@ -20,6 +20,7 @@ from pathlib import Path
 from . import combinations as cmb
 from . import news2 as n2
 from . import rules as r
+from ..differential import engine as df
 from ..paths import ENGINE_DIR
 from ..trends import changes as ch
 
@@ -259,7 +260,31 @@ def sections() -> list[Section]:
               "Used by the rules above", "Ironclad decision", DRAFT)
          for i, (sign, pats) in enumerate(r.SIGN_PATTERNS.items(), start=1)])
 
-    return [single, pregnancy, children, plausible, news, patterns, trends, words]
+    D = "differential.engine"
+    possible = Section(
+        "I. Possible illnesses (Stage 4) - how they are ranked",
+        "Health workers only; information, never changes the safety level. The facts "
+        "come from the knowledge base (reviewed separately with the review pack). The "
+        "points below are Ironclad's own and decide the ORDER only.",
+        [
+            Item("I1", "Points for a sign that fits",
+                 f"strong {df.STRONG_POINTS}, moderate {df.MODERATE_POINTS}, "
+                 f"weak {df.WEAK_POINTS}", "Adds to the illness's total",
+                 "Ironclad decision", DRAFT,
+                 ref(D, "STRONG_POINTS", "MODERATE_POINTS", "WEAK_POINTS")),
+            Item("I2", "Points taken away when a 'points away' sign is present",
+                 f"{df.AGAINST_POINTS}", "Lowers the total; shown under 'does not fit'",
+                 "Ironclad decision", DRAFT, ref(D, "AGAINST_POINTS")),
+            Item("I3", "Points taken away when a strong sign is answered No",
+                 f"{df.ABSENT_STRONG_POINTS}", "Lowers the total; shown under 'does not fit'",
+                 "Ironclad decision", DRAFT, ref(D, "ABSENT_STRONG_POINTS")),
+            Item("I4", "When an illness is shown",
+                 f"at least {df.MIN_FITTING_SIGNS} fitting sign(s)",
+                 "Shown with every reason; illnesses with a danger sign present are "
+                 "listed first", "Ironclad decision", DRAFT, ref(D, "MIN_FITTING_SIGNS")),
+        ])
+
+    return [single, pregnancy, children, plausible, news, patterns, trends, words, possible]
 
 
 def all_items() -> list[Item]:

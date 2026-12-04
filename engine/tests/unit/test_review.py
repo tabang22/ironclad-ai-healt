@@ -1,6 +1,8 @@
 """Tests for recording a clinician's review (Stage 3d, knowledge/review.py).
 Uses throw-away test entries, never the real knowledge base files."""
+import io
 import unittest
+from contextlib import redirect_stderr
 from datetime import date
 
 from ironclad_engine.knowledge.review import ReviewError, main, record_review, status_table
@@ -80,7 +82,7 @@ class RecordReview(unittest.TestCase):
 
 class CommandLine(unittest.TestCase):
     def test_missing_reviewer_details_stop_the_command(self):
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
             main(["malaria", "--by", "Dr Test"])
 
 

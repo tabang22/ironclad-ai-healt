@@ -240,6 +240,10 @@ class FormatRules(Base):
         self.assertRefused(self.kb(conditions=[c]), "unknown field 'colour'", "category",
                            "must_not_miss", "icd10", "strength")
 
+    def test_age_group_must_be_known(self):
+        self.assertRefused(self.kb(conditions=[condition(age_group="teens")]), "age_group")
+        self.kb(conditions=[condition(age_group="adults")]).load()
+
     def test_needs_at_least_one_finding(self):
         self.assertRefused(self.kb(conditions=[condition(findings=[])]), "at least one finding")
 

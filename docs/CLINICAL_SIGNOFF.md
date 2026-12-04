@@ -4,7 +4,7 @@
      python -m ironclad_engine.safety.signoff --write -->
 
 **Rules version:** `2026.12-draft5`  
-**Items:** 72 - 15 from a published source, 35 Ironclad drafts, 22 with no source recorded.
+**Items:** 76 - 15 from a published source, 39 Ironclad drafts, 22 with no source recorded.
 
 Every limit and rule the safety layer uses, read directly from the code. Nothing here is approved yet. For each item the clinical advisor ticks **Approve**, or writes the **change** and the reason. Approved changes are made in the code, `RULES_VERSION` is raised, and the decision is recorded in `docs/DECISIONS.md` (see `docs/SAFETY.md`).
 
@@ -137,6 +137,17 @@ Free text is matched to these signs; 'no ...', 'denies ...' are ignored. Written
 | H28 | Words for: night sweats | night sweat, sweat(s/ing)? at night | Used by the rules above | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
 | H29 | Words for: weight loss | weight loss, losing weight, lost weight | Used by the rules above | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
 | H30 | Words for: painful urination | (pain/burning)[a-z ]* (passing urine/urinat/peeing), dysuria | Used by the rules above | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+
+## I. Possible illnesses (Stage 4) - how they are ranked
+
+Health workers only; information, never changes the safety level. The facts come from the knowledge base (reviewed separately with the review pack). The points below are Ironclad's own and decide the ORDER only.
+
+| ID | Rule | Current value | Result | Source | Basis | Advisor decision |
+|---|---|---|---|---|---|---|
+| I1 | Points for a sign that fits | strong 3, moderate 2, weak 1 | Adds to the illness's total | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| I2 | Points taken away when a 'points away' sign is present | 2 | Lowers the total; shown under 'does not fit' | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| I3 | Points taken away when a strong sign is answered No | 1 | Lowers the total; shown under 'does not fit' | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| I4 | When an illness is shown | at least 1 fitting sign(s) | Shown with every reason; illnesses with a danger sign present are listed first | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
 
 ## Sign-off
 

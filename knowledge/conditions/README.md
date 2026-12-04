@@ -15,6 +15,7 @@ name: Example condition
 category: infection              # first clinical area: fever and infections
 icd10: A00                       # optional, e.g. A15 or A15.0
 must_not_miss: true              # dangerous if missed: always shown when possible
+age_group: all                   # optional: all (default) / adults / children - who the source section is for
 status: draft                    # draft -> clinician-reviewed -> approved
 
 findings:                        # at least one

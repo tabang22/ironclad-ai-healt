@@ -4,6 +4,7 @@ name: Pulmonary tuberculosis (TB) in adults
 category: infection
 icd10: A15.0
 must_not_miss: true
+age_group: adults   # the STG section is for adults
 status: draft
 notes: >-
   Notifiable disease (STG 17.4). The STG lists the common TB symptoms but

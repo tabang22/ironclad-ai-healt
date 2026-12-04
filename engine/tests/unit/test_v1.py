@@ -366,6 +366,7 @@ class TestRicherRecord(V1Base):
         self.assertEqual(data["safety"]["level"], "URGENT")  # D4: level still shown
         self.assertNotIn("patterns", data["safety"])
         self.assertNotIn("news2", data["safety"])
+        self.assertNotIn("possibilities", data)  # D4: no illness list for patients
 
     def test_second_check_compares_with_the_first(self):
         self.login()

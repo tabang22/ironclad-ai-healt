@@ -4,6 +4,7 @@ name: Pneumonia (adults)
 category: infection
 icd10: J18.9
 must_not_miss: true
+age_group: adults   # the STG section is for adults
 status: draft
 notes: >-
   Findings are copied from the STG. The STG does not grade how strong

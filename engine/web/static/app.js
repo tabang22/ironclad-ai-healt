@@ -289,6 +289,75 @@ function news2Card(n) {
   return box;
 }
 
+// Possible illnesses (Stage 4): from the knowledge base, no AI.
+// Health workers only (D4). Never changes the safety level above.
+function shortWhere(e) {
+  return e.where.replace(/^Chapter \d+, /, "").replace(/ \(page/, " (p.");
+}
+
+function evidenceList(items, withWhere = true) {
+  return el("ul", { className: "poss-list" }, items.map((e) => el("li", {}, [
+    el("span", { text: e.text }),
+    ...(withWhere ? [el("span", { className: "muted small", text: `  - STG ${shortWhere(e)}` })] : []),
+  ])));
+}
+
+function possibilityBlock(p, n) {
+  const head = el("div", { className: "pattern-head" }, [
+    el("span", { className: "poss-rank", text: String(n) }),
+    el("strong", { text: p.name }),
+  ]);
+  if (p.must_not_miss) head.appendChild(el("span", { className: "pattern-badge", text: "MUST NOT MISS" }));
+  const item = el("div", { className: `possibility${p.danger_signs.length ? " poss-danger" : ""}` }, [
+    head,
+    el("p", { className: "muted small",
+      text: `${p.fits.length} of ${p.signs_total} listed signs fit · points ${p.score}` }),
+  ]);
+  if (p.danger_signs.length) {
+    item.appendChild(el("p", { className: "news2-warn", text: "Danger sign present - the guideline says act now / refer:" }));
+    item.appendChild(evidenceList(p.danger_signs));
+  }
+  item.appendChild(el("p", {}, [el("strong", { text: "Fits:" })]));
+  item.appendChild(evidenceList(p.fits));
+  if (p.does_not_fit.length) {
+    item.appendChild(el("p", {}, [el("strong", { text: "Does not fit:" })]));
+    item.appendChild(evidenceList(p.does_not_fit));
+  }
+  if (p.ask_about.length) item.appendChild(labelled("Ask about", p.ask_about.join(", ")));
+  if (p.measure.length) item.appendChild(labelled("Measure", p.measure.join(", ")));
+  if (p.risk_factors.length) {
+    item.appendChild(labelled("Also ask (risk factors)", p.risk_factors.map((r) => r.text).join("; ")));
+  }
+  if (p.tests.length) {
+    item.appendChild(labelled("Tests the guideline suggests", p.tests.map((t) => t.text).join("; ")));
+  }
+  return item;
+}
+
+function renderPossibilities(d) {
+  const box = $("#possibilities");
+  box.replaceChildren();
+  if (!d) return;
+  const cardBox = el("div", { className: "card possibilities" });
+  cardBox.appendChild(el("h2", { text: "Possible illnesses to consider" }));
+  cardBox.appendChild(el("p", { className: "news2-warn", text: d.note }));
+  if (d.error) {
+    cardBox.appendChild(el("p", { className: "ai-error", text: d.error }));
+  } else if (!d.possibilities.length) {
+    cardBox.appendChild(el("p", { className: "muted",
+      text: "No illness in the library matches yet. Answer more symptom questions (Yes / No) and add readings." }));
+  } else {
+    d.possibilities.forEach((p, i) => cardBox.appendChild(possibilityBlock(p, i + 1)));
+  }
+  if (d.not_considered.length) {
+    cardBox.appendChild(el("p", { className: "muted small", text: `Not considered: ${d.not_considered.join("; ")}.` }));
+  }
+  cardBox.appendChild(el("p", { className: "muted small",
+    text: `Knowledge base ${d.kb_version || "-"}. Source: Standard Treatment Guidelines, PHC level 2024 ` +
+          "(updated March 2026). Order = Ironclad draft points (sign-off list, section I)." }));
+  box.appendChild(cardBox);
+}
+
 function renderAi(ai) {
   const out = $("#ai-output");
   out.replaceChildren();
@@ -341,6 +410,7 @@ async function runCheck(useAi) {
     const data = await res.json();
     if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The server could not read the form.");
     renderSafety(data.safety, payload.file_number);
+    renderPossibilities(data.possibilities);
     renderAi(data.ai);
     results.hidden = false;
     form.hidden = true;
@@ -365,6 +435,7 @@ $("#new-patient").addEventListener("click", () => {
   updatePregnancy();
   $("#banner").replaceChildren();
   $("#safety").replaceChildren();
+  $("#possibilities").replaceChildren();
   $("#ai-output").replaceChildren();
   results.hidden = true;
   form.hidden = false;

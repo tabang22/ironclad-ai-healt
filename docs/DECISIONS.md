@@ -441,3 +441,30 @@ if the automatic checker fails. The signed paper is the evidence.
 it leaves a signed record. An online approve button needs a clinician
 role and an audit log, which come in Stages 8-9.
 Steps for the founder: `docs/CLINICAL_REVIEW.md`.
+
+### D30. Possible illnesses worked out without AI (Stage 4a)
+**Decided by:** Ironclad (draft), 2026-12-04, under the founder's
+instruction to start Stage 4. **Needs clinician sign-off (section I).**
+**What was built:** `engine/src/ironclad_engine/differential/`. For each
+illness in the knowledge base it lists the signs that fit, the signs that
+do not fit, danger signs present, questions still to ask, readings still
+to measure, risk factors to ask about and the guideline's tests. Every
+reason shows its STG section and page.
+**How it ranks (Ironclad draft points):** a fitting sign adds 3 (strong),
+2 (moderate) or 1 (weak); a "points away" sign present takes away 2; a
+strong sign answered No takes away 1. An illness is shown if at least 1
+sign fits. Illnesses with a danger sign present are listed first. The
+points only set the order; they are listed on the sign-off list
+(section I) for the clinician.
+**Inputs:** the Yes / No symptom answers, plus typed text only where a
+whole phrase exactly matches the symptom list ("fever, no cough"), plus
+possible readings (impossible readings are ignored). A Yes always wins
+over a No. Illnesses marked `age_group: adults` (new optional field) are
+skipped for children.
+**Safety:** health workers only (D4): shown on the clinic page, never in
+the patient app. It never changes the safety level. Every result says
+"DRAFT knowledge... not a diagnosis. The health worker decides." Not
+saved to the database yet.
+**Why no AI here:** the ranking must be predictable and testable, and
+every reason traceable to the guideline. The AI (Stage 5) may explain
+it later, but cannot change it.

@@ -3,6 +3,7 @@ layer uses, and docs/CLINICAL_SIGNOFF.md must match the code."""
 import unittest
 from unittest.mock import patch
 
+from ironclad_engine.differential import engine as differential
 from ironclad_engine.safety import combinations, news2, rules, signoff
 from ironclad_engine.trends import changes
 
@@ -11,6 +12,7 @@ MODULES = {
     "safety.news2": news2,
     "safety.combinations": combinations,
     "trends.changes": changes,
+    "differential.engine": differential,
 }
 
 

@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from ironclad_engine.ai import assistant
+from ironclad_engine.differential import find_possibilities
 from ironclad_engine.intake import prepare_patient
 from ironclad_engine.intake.catalogue import default_catalogue
 from ironclad_engine.knowledge.base import KnowledgeError, load_knowledge_base
@@ -102,6 +103,9 @@ def check(request: Request, response: Response,
     assessment = assess(patient)
     result: dict[str, Any] = {
         "safety": assessment.to_dict(),
+        # Stage 4: possible illnesses - health workers only (D4), never saved
+        # to a patient's own view, never changes the safety level.
+        "possibilities": find_possibilities(patient).to_dict(),
         "ai": {"requested": use_ai, "text": None, "error": None},
     }
     if use_ai:
