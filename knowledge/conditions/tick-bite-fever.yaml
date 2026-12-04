@@ -1,0 +1,53 @@
+# DRAFT from the PHC STG 2024 (updated March 2026). Not reviewed yet.
+id: tick-bite-fever
+name: Tick bite fever
+category: infection
+icd10: A77.1
+must_not_miss: false
+status: draft
+notes: >-
+  STG hallmark: the eschar, a round black lesion about 5 mm across with an
+  inflammatory halo (not yet in the symptom list). The classic triad of
+  fever, eschar and rash occurs in 50-75% of patients. Treatment must start
+  before serology confirms the diagnosis. The 'strength' values are an
+  Ironclad draft judgement for the clinician to confirm or change.
+
+findings:
+  - finding: fever
+    strength: strong
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.14 Tick bite fever (page 10.19)"
+  - finding: rash
+    strength: moderate
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.14 Tick bite fever (page 10.19)"
+    note: "STG: develops about day 3 in about two thirds of R. conorii cases; may involve palms and soles"
+  - finding: headache
+    strength: weak
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.14 Tick bite fever (page 10.19)"
+    note: "STG lists severe headache as a sign of severe tick bite fever"
+
+risk_factors:
+  - factor: contact with dogs (R. conorii) or with cattle and game (R. africae)
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.14 Tick bite fever (page 10.19)"
+
+red_flags:
+  - finding: shortness-of-breath
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.14 Tick bite fever (page 10.19)"
+    note: "STG: sign of severe tick bite fever (also severe headache, hypotension, neurological signs); refer"
+  - finding: systolic-below-90
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.14 Tick bite fever (page 10.19)"
+    note: "STG says 'hypotension'; the 90 mmHg limit comes from the reading entry (STG 17.3.4.2.1)"
+  - finding: confusion
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.14 Tick bite fever (page 10.19)"
+    note: "STG: neurological manifestations are a sign of severe tick bite fever"
+
+investigations:
+  - test: serology (do not wait for it before treating)
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.14 Tick bite fever, Medicine treatment (page 10.19)"

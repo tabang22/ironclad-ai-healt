@@ -1,0 +1,74 @@
+# DRAFT from the PHC STG 2024 (updated March 2026). Not reviewed yet.
+id: malaria
+name: Malaria
+category: infection
+icd10: B54
+must_not_miss: true
+status: draft
+notes: >-
+  Notifiable. STG: anyone living in or returning from a malaria area with
+  fever (usually within 3 months of possible exposure) should be tested.
+  Symptoms are non-specific. P. falciparum can become severe quickly. The
+  'strength' values are an Ironclad draft judgement for the clinician to
+  confirm or change.
+
+findings:
+  - finding: fever
+    strength: strong
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.7 Malaria (page 10.8)"
+    note: "STG: 'fever >38°C'"
+  - finding: chills
+    strength: moderate
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.7 Malaria (page 10.7)"
+    note: "STG: shivering episodes"
+  - finding: headache
+    strength: moderate
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.7 Malaria (page 10.7)"
+    note: "STG: severe headache"
+  - finding: diarrhoea
+    strength: weak
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.7 Malaria (page 10.8)"
+  - finding: vomiting
+    strength: weak
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.7 Malaria (page 10.8)"
+    note: "STG: nausea and vomiting"
+  - finding: cough
+    strength: weak
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.7 Malaria (page 10.8)"
+    note: "STG: dry cough"
+
+risk_factors:
+  - factor: living in or returning from a malaria area (usually within 3 months of possible exposure)
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.7 Malaria (page 10.7)"
+  - factor: "higher risk of severe malaria: pregnant women, children 5 years or younger, people living with HIV"
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.7 Malaria (page 10.7)"
+
+red_flags:
+  - finding: confusion
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.7.2 Malaria, severe/complicated (page 10.9)"
+    note: "STG: sleepiness, confusion, unconsciousness or coma, convulsions = severe malaria, urgent referral"
+  - finding: shortness-of-breath
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.7.2 Malaria, severe/complicated (page 10.9)"
+    note: "STG: respiratory distress and/or cyanosis"
+  - finding: vomiting
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.7.2 Malaria, severe/complicated (page 10.10)"
+    note: "STG: repeated vomiting"
+
+investigations:
+  - test: thick and thin blood smears (microscopy)
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.7 Malaria, Diagnosis (page 10.8)"
+  - test: rapid diagnostic test (e.g. HRP2 antigen); one negative test does not exclude malaria, request a 2nd test
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 10, section 10.7 Malaria, Diagnosis (page 10.8)"

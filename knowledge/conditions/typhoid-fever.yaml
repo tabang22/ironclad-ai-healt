@@ -1,0 +1,46 @@
+# DRAFT from the PHC STG 2024 (updated March 2026). Not reviewed yet.
+id: typhoid-fever
+name: Typhoid fever
+category: infection
+icd10: A01.0
+must_not_miss: true
+status: draft
+notes: >-
+  Notifiable. STG referral: urgent, all suspected or confirmed cases. The
+  STG says the cause of the fever is difficult to diagnose except in an
+  epidemic. Other STG features not yet in the symptom list: fever with a
+  slower pulse than expected, convulsions, constipation in the first week.
+  The 'strength' values are an Ironclad draft judgement for the clinician
+  to confirm or change.
+
+findings:
+  - finding: fever
+    strength: strong
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 2, section 2.13 Typhoid fever (page 2.23)"
+    note: "STG: prolonged or high fever in a previously healthy individual"
+  - finding: headache
+    strength: moderate
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 2, section 2.13 Typhoid fever (page 2.23)"
+  - finding: abdominal-pain
+    strength: moderate
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 2, section 2.13 Typhoid fever (page 2.23)"
+    note: "STG: may present as acute abdomen"
+  - finding: diarrhoea
+    strength: weak
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 2, section 2.13 Typhoid fever (page 2.23)"
+    note: "STG: can occur later in the illness"
+
+red_flags:
+  - finding: blood-in-stool
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 2, section 2.13 Typhoid fever (page 2.23)"
+    note: "STG: later diarrhoea may be accompanied by frank bleeding"
+
+investigations:
+  - test: stool culture or blood tests to confirm
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 2, section 2.13 Typhoid fever (page 2.23)"

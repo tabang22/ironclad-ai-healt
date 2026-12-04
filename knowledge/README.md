@@ -11,9 +11,9 @@ Planned layout:
 | Folder | What goes in it |
 |---|---|
 | `kb.yaml` | The knowledge base version, stored with every analysis |
-| `conditions/` | One file per condition. Format and rules: [`conditions/README.md`](conditions/README.md). Empty for now |
+| `conditions/` | One file per condition. Format and rules: [`conditions/README.md`](conditions/README.md). First drafts from Stage 3c (all `draft`, not yet reviewed) |
 | `findings/` | One shared dictionary of symptoms, signs and reading patterns. **Exists:** [`findings/symptoms.yaml`](findings/symptoms.yaml), 20 draft symptoms focused on fever and infections |
-| `findings/readings.yaml` | Findings worked out from readings (e.g. measured fever). Empty for now |
+| `findings/readings.yaml` | Findings worked out from readings (e.g. measured fever). First drafts from Stage 3c (all `draft`, not yet reviewed) |
 | `sources/` | The source register [`sources/sources.yaml`](sources/sources.yaml): title, publisher, edition, year, link and **licence status**. A source can be used only once its licence is `permitted` |
 
 Rules, enforced by the automatic checker (`engine/src/ironclad_engine/knowledge/base.py`):

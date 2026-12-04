@@ -17,6 +17,42 @@
 #   where        where in the source (chapter, section or page)
 #   status       draft -> clinician-reviewed -> approved
 #
-# Empty until the first source's licence is checked (Stage 3b).
+# Stage 3c (2026-12-03): first entries, copied from the PHC STG.
+# !!! DRAFT. A CLINICIAN MUST REVIEW EVERY ENTRY BEFORE REAL USE. !!!
 
-readings: []
+readings:
+  - id: measured-temp-38-or-higher
+    name: Measured temperature 38 °C or higher
+    measurement: temperature_c
+    operator: ">="
+    value: 38
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 8, section 8.4 Urinary tract infection (page 8.9): 'temperature 38°C or higher'"
+    status: draft
+
+  - id: breathing-rate-30-or-more
+    name: Breathing rate 30 breaths a minute or more
+    measurement: respiratory_rate
+    operator: ">="
+    value: 30
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4.2.1 Uncomplicated pneumonia, Referral (page 17.24)"
+    status: draft
+
+  - id: systolic-below-90
+    name: Top blood pressure number (systolic) below 90 mmHg
+    measurement: bp_systolic
+    operator: "<"
+    value: 90
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4.2.1 Uncomplicated pneumonia, Referral (page 17.24)"
+    status: draft
+
+  - id: diastolic-below-60
+    name: Bottom blood pressure number (diastolic) below 60 mmHg
+    measurement: bp_diastolic
+    operator: "<"
+    value: 60
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4.2.1 Uncomplicated pneumonia, Referral (page 17.24)"
+    status: draft

@@ -1,0 +1,45 @@
+# DRAFT from the PHC STG 2024 (updated March 2026). Not reviewed yet.
+id: pulmonary-tb-adult
+name: Pulmonary tuberculosis (TB) in adults
+category: infection
+icd10: A15.0
+must_not_miss: true
+status: draft
+notes: >-
+  Notifiable disease (STG 17.4). The STG lists the common TB symptoms but
+  does not grade them: the 'strength' values are an Ironclad draft
+  judgement for the clinician to confirm or change.
+
+findings:
+  - finding: cough
+    strength: strong
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.4.3 TB, HIV and AIDS (page 17.35)"
+    note: "STG: 'active cough (any duration)'"
+  - finding: night-sweats
+    strength: moderate
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.4.3 TB, HIV and AIDS (page 17.35)"
+  - finding: fever
+    strength: moderate
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.4.3 TB, HIV and AIDS (page 17.35)"
+  - finding: weight-loss
+    strength: moderate
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.4.3 TB, HIV and AIDS (page 17.35)"
+    note: "STG: 'loss of weight'"
+
+risk_factors:
+  - factor: living with HIV
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.4 Pulmonary tuberculosis, Description (page 17.27)"
+    note: "STG: 'The risk of developing TB disease is higher among people living with HIV.'"
+
+investigations:
+  - test: one sputum specimen for TB-NAAT (e.g. Xpert MTB/RIF Ultra)
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.4.1 Pulmonary TB in adults, Diagnosis (page 17.27)"
+  - test: sputum smear or culture (TB can also be diagnosed this way)
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.4.1 Pulmonary TB in adults, Diagnosis (page 17.27)"

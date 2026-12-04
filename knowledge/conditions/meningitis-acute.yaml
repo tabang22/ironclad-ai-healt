@@ -1,0 +1,47 @@
+# DRAFT from the PHC STG 2024 (updated March 2026). Not reviewed yet.
+id: meningitis-acute
+name: Acute meningitis
+category: infection
+icd10: G03.9
+must_not_miss: true
+status: draft
+notes: >-
+  STG referral: all patients with meningitis or suspected meningitis.
+  Neck stiffness is rare in young children and may be absent in adults,
+  especially the debilitated and the elderly (STG 15.8.1). The
+  'strength' values are an Ironclad draft judgement for the clinician
+  to confirm or change.
+
+findings:
+  - finding: headache
+    strength: moderate
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 15, section 15.8.1 Acute meningitis (page 15.50)"
+  - finding: stiff-neck
+    strength: strong
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 15, section 15.8.1 Acute meningitis (page 15.50)"
+    note: "STG: neck stiffness; may be absent in young children and some adults"
+  - finding: vomiting
+    strength: weak
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 15, section 15.8.1 Acute meningitis (page 15.50)"
+  - finding: fever
+    strength: moderate
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 15, section 15.8.1 Acute meningitis (page 15.50)"
+  - finding: confusion
+    strength: strong
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 15, section 15.8.1 Acute meningitis (page 15.50)"
+    note: "STG: impaired level of consciousness"
+
+red_flags:
+  - finding: stiff-neck
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 15, section 15.8.1 Acute meningitis, Referral (page 15.52)"
+    note: "STG: refer all suspected meningitis"
+  - finding: confusion
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 15, section 15.8.1 Acute meningitis (page 15.50)"
+    note: "STG: young children with fever, vomiting and convulsions or an impaired level of consciousness must be assumed to have meningitis"

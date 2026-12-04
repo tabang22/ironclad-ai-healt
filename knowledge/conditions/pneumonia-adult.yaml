@@ -1,0 +1,88 @@
+# DRAFT from the PHC STG 2024 (updated March 2026). Not reviewed yet.
+id: pneumonia-adult
+name: Pneumonia (adults)
+category: infection
+icd10: J18.9
+must_not_miss: true
+status: draft
+notes: >-
+  Findings are copied from the STG. The STG does not grade how strong
+  each finding is: the 'strength' values are an Ironclad draft judgement
+  for the clinician to confirm or change.
+
+findings:
+  - finding: fever
+    strength: strong
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4 Pneumonia (page 17.22)"
+    note: "STG: 'fever, often with sudden onset and with rigors'"
+  - finding: chills
+    strength: moderate
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4 Pneumonia (page 17.22)"
+    note: "STG: rigors"
+  - finding: cough
+    strength: strong
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4 Pneumonia (page 17.22)"
+    note: "STG: 'cough, which becomes productive of rusty brown or yellow-green sputum'"
+  - finding: chest-pain
+    strength: moderate
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4 Pneumonia (page 17.22)"
+    note: "STG: 'pleuritic type chest pain'"
+  - finding: shortness-of-breath
+    strength: moderate
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4 Pneumonia (page 17.22)"
+  - finding: tiredness
+    strength: weak
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4 Pneumonia (page 17.22)"
+    note: "STG: malaise"
+  - finding: measured-temp-38-or-higher
+    strength: moderate
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4 Pneumonia (page 17.22)"
+    note: "STG lists fever on examination; the 38 °C limit comes from the reading entry."
+
+risk_factors:
+  - factor: very young or old age
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4 Pneumonia (page 17.22)"
+  - factor: other concomitant diseases
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4 Pneumonia (page 17.22)"
+  - factor: malnutrition
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4 Pneumonia (page 17.22)"
+  - factor: HIV infection
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4 Pneumonia (page 17.22)"
+  - factor: "underlying conditions: diabetes, alcoholism, chronic liver disease, cardiac failure, chronic kidney disease, COPD"
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4.2.2 Pneumonia in adults with underlying medical conditions or >65 years (page 17.25)"
+
+red_flags:
+  - finding: confusion
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4.2.1 Uncomplicated pneumonia, Referral (page 17.24)"
+    note: "STG: 'Confusion or decreased level of consciousness'"
+  - finding: breathing-rate-30-or-more
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4.2.1 Uncomplicated pneumonia, Referral (page 17.24)"
+  - finding: systolic-below-90
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4.2.1 Uncomplicated pneumonia, Referral (page 17.24)"
+  - finding: diastolic-below-60
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4.2.1 Uncomplicated pneumonia, Referral (page 17.24)"
+
+investigations:
+  - test: chest X-ray
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4.2.1 Uncomplicated pneumonia, Diagnosis (page 17.24)"
+    note: "STG: 'should ideally be taken in all patients to confirm the diagnosis'"
+  - test: one sputum specimen for TB DNA PCR (Xpert MTB/RIF) to exclude pulmonary TB
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 17, section 17.3.4.2.1 Uncomplicated pneumonia, Diagnosis (page 17.24)"

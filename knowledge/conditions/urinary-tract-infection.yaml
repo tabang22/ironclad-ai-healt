@@ -1,0 +1,59 @@
+# DRAFT from the PHC STG 2024 (updated March 2026). Not reviewed yet.
+id: urinary-tract-infection
+name: Urinary tract infection (UTI)
+category: infection
+icd10: N39.0
+must_not_miss: false
+status: draft
+notes: >-
+  Upper UTI (pyelonephritis) is more serious (STG 8.4). In young children
+  upper and lower UTI cannot be told apart on clinical grounds, and in any
+  child with fever of unknown origin the urine must be examined. The
+  'strength' values are an Ironclad draft judgement for the clinician to
+  confirm or change.
+
+findings:
+  - finding: painful-urination
+    strength: strong
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 8, section 8.4 Urinary tract infection (page 8.10)"
+    note: "STG: dysuria (listed for infants and children)"
+  - finding: frequent-urination
+    strength: moderate
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 8, section 8.4 Urinary tract infection (page 8.10)"
+    note: "STG: frequency (listed for infants and children)"
+  - finding: measured-temp-38-or-higher
+    strength: moderate
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 8, section 8.4 Urinary tract infection (page 8.9)"
+    note: "STG: feature of upper UTI in adults and adolescents"
+  - finding: vomiting
+    strength: weak
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 8, section 8.4 Urinary tract infection (page 8.9)"
+    note: "STG: feature of upper UTI"
+  - finding: abdominal-pain
+    strength: weak
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 8, section 8.4 Urinary tract infection (page 8.10)"
+    note: "STG: listed for infants and children; flank pain/tenderness is a feature of upper UTI in adults"
+
+risk_factors:
+  - factor: "complicated UTI more likely in: all men, pregnant women, urinary tract abnormalities, indwelling urinary catheters, kidney disease, immunocompromising disease (e.g. diabetes)"
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 8, section 8.4 Urinary tract infection (page 8.9)"
+
+red_flags:
+  - finding: confusion
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 8, section 8.4 Urinary tract infection (page 8.9)"
+    note: "STG: features of sepsis in upper UTI include tachypnoea, tachycardia, confusion, hypotension"
+
+investigations:
+  - test: urine dipstick (leukocytes and nitrites)
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 8, section 8.4 Urinary tract infection (page 8.10)"
+  - test: urine microscopy, culture and sensitivity in complicated, recurrent or upper UTI
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 8, section 8.4 Urinary tract infection (page 8.9)"

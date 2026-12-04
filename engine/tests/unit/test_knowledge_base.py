@@ -106,6 +106,45 @@ class LicenceDecisionD27(unittest.TestCase):
                 self.assertTrue(s.citation, s.id)
 
 
+class FirstConditionsStage3c(unittest.TestCase):
+    """The first fever/infection conditions (D28): drafts, from the PHC STG."""
+
+    EXPECTED = {"pneumonia-adult", "pulmonary-tb-adult", "meningitis-acute",
+                "urinary-tract-infection", "malaria", "typhoid-fever",
+                "tick-bite-fever", "tonsillitis-pharyngitis"}
+
+    def setUp(self):
+        self.kb = default_knowledge_base()
+
+    def facts(self, c):
+        return [*c.findings, *c.risk_factors, *c.red_flags, *c.investigations]
+
+    def test_first_conditions_are_present(self):
+        self.assertTrue(self.EXPECTED <= {c.id for c in self.kb.conditions})
+
+    def test_nothing_is_marked_reviewed_without_a_clinician(self):
+        # No clinical advisor yet, so everything must still be a draft.
+        for c in self.kb.conditions:
+            self.assertEqual(c.status, "draft", c.id)
+        for r in self.kb.readings:
+            self.assertEqual(r["status"], "draft", r["id"])
+
+    def test_every_fact_cites_the_phc_stg_with_a_page(self):
+        for c in self.kb.conditions:
+            for fact in self.facts(c):
+                self.assertEqual(fact["source"], "SRC-NDOH-STG-PHC-2024", c.id)
+                self.assertRegex(fact["where"], r"section \d+(\.\d+)*.*\(page \d+\.\d+\)", c.id)
+
+    def test_guessed_strengths_are_labelled_for_review(self):
+        for c in self.kb.conditions:
+            self.assertIn("Ironclad draft judgement", " ".join(c.notes.split()), c.id)
+
+    def test_danger_conditions_are_must_not_miss(self):
+        for cid in ("pneumonia-adult", "pulmonary-tb-adult", "meningitis-acute", "malaria",
+                    "typhoid-fever"):
+            self.assertTrue(self.kb.condition(cid).must_not_miss, cid)
+
+
 class GoodEntries(Base):
     def test_a_correct_condition_loads(self):
         kb = self.kb(conditions=[condition()]).load()

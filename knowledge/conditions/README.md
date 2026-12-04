@@ -1,7 +1,7 @@
 # Conditions
 
 One file per condition: `<id>.yaml` (for example `pulmonary-tuberculosis.yaml`).
-**Empty until a source's licence has been checked (Stage 3b).** The
+**First drafts added in Stage 3c (2026-12-03), from the PHC STG.** The
 automatic checker refuses any fact whose source is not yet `permitted`.
 
 ## Format

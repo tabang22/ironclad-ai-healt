@@ -1,0 +1,35 @@
+# DRAFT from the PHC STG 2024 (updated March 2026). Not reviewed yet.
+id: tonsillitis-pharyngitis
+name: Tonsillitis and pharyngitis
+category: infection
+icd10: J03.9
+must_not_miss: false
+status: draft
+notes: >-
+  STG: viruses cause most cases; group A streptococcus causes about 20% and
+  can lead to rheumatic fever. Antibiotics are for people aged 3-21 with
+  enlarged tonsils plus at least one of: exudates on the tonsils, no cough,
+  no runny nose (STG 19.6, page 19.10). The 'strength' values are an
+  Ironclad draft judgement for the clinician to confirm or change.
+
+findings:
+  - finding: sore-throat
+    strength: strong
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 19, section 19.6 Tonsillitis and pharyngitis (page 19.9)"
+    note: "STG: 'A painful red throat and/or enlarged inflamed tonsils'"
+  - finding: cough
+    strength: against
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 19, section 19.6 Tonsillitis and pharyngitis, Medicine treatment (page 19.10)"
+    note: "STG: 'No cough' is one of the criteria pointing to streptococcal infection"
+  - finding: rash
+    strength: weak
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 19, section 19.6 Tonsillitis and pharyngitis (page 19.9)"
+    note: "STG: a scarlatiniform (rough, diffuse, fine papular) rash may suggest streptococcal infection"
+
+risk_factors:
+  - factor: age 3-21 years (risk of rheumatic fever after streptococcal throat infection)
+    source: SRC-NDOH-STG-PHC-2024
+    where: "Chapter 19, section 19.6 Tonsillitis and pharyngitis, Medicine treatment (page 19.10)"

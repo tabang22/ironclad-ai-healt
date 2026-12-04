@@ -398,3 +398,27 @@ The books are updated often (NEMLC review cycle 2025-2029), so each
 knowledge-base release must check for a newer version.
 **This is not legal advice.** A lawyer should review the terms before
 any paid offering.
+
+### D28. First fever and infection conditions, drafted from the PHC STG (Stage 3c)
+**Decided by:** Ironclad (draft), 2026-12-03, under the founder's
+instruction to start Stage 3c. **Needs clinician review.**
+**What was added:** 8 conditions in `knowledge/conditions/`, all `draft`:
+adult pneumonia, adult pulmonary TB, acute meningitis, urinary tract
+infection, malaria, typhoid fever, tick bite fever, tonsillitis and
+pharyngitis. Also 4 reading findings in `knowledge/findings/readings.yaml`
+(temperature 38 °C or higher; breathing rate 30 or more; systolic below
+90; diastolic below 60). Knowledge base version `2026.12-kb1`.
+**How:** every finding, risk factor, red flag and test was copied from
+the text of the *PHC STGs and EML, 8th edition 2024 (updated March
+2026)*, with its chapter, section and printed page. Nothing was added
+from memory. Medicines and doses were **not** copied: Stage 3 is about
+recognising conditions, not treating them.
+**Ironclad's own judgement (must be reviewed):** the STG does not say
+how strongly each finding points to a condition. The `strength` values
+(strong / moderate / weak / against) are an Ironclad draft guess, and
+each file says so. Some STG features are not yet in the symptom list
+(e.g. the tick bite eschar, flank pain, jaundice); they are kept in notes.
+**Why these 8:** common or dangerous fevers in South Africa, and each
+has a clear STG section. More (towards 20-40) follow after review.
+**Not used yet:** the conditions are only listed on the knowledge base
+page. The engine starts using them in Stage 4.
