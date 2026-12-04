@@ -1,0 +1,28 @@
+# MADE-UP PATIENT. Expected answers are an Ironclad draft for clinician review.
+id: malaria-classic
+title: Fever, shivering, headache and vomiting
+based_on: PHC STG 10.7 Malaria
+status: draft
+patient:
+  age: 30
+  sex: M
+  symptoms: back from a malaria area 2 weeks ago
+  structured_symptoms:
+  - code: fever
+    name: fever
+    present: true
+  - code: chills
+    name: chills
+    present: true
+  - code: headache
+    name: headache
+    present: true
+  - code: vomiting
+    name: vomiting
+    present: true
+  readings:
+    temperature_c: 38.9
+expect:
+  first: malaria
+  includes:
+  - typhoid-fever

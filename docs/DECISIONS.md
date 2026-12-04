@@ -468,3 +468,30 @@ saved to the database yet.
 **Why no AI here:** the ranking must be predictable and testable, and
 every reason traceable to the guideline. The AI (Stage 5) may explain
 it later, but cannot change it.
+
+### D31. Clinical case library, and two fixes it found (Stage 4b)
+**Decided by:** Ironclad (draft), 2026-12-04, under the founder's
+instruction to start Stage 4b. **Expected answers need clinician review.**
+**What was built:** `engine/tests/cases/`: 13 made-up patients, each
+written from a textbook picture in the PHC STG (section named in
+`based_on`), with the expected answer (illness listed first, must / must
+not be listed, danger signs, safety level). `tests/unit/test_cases.py`
+runs them all on every test run (and on GitHub), and shows the whole
+ranking when one fails.
+**What the first run found, and the fixes:**
+1. *Burning urine + fever + vomiting ranked malaria first.* Cause: the
+   malaria page used plain "vomiting" for the STG's "repeated vomiting",
+   and plain "shortness of breath" for "respiratory distress", as danger
+   signs. Both were Ironclad mapping mistakes (3c). Removed as danger
+   signs; kept in the malaria notes until the symptom list can record
+   "repeated" or "distress". Knowledge base `2026.12-kb3`.
+2. *Sore throat + fever, no cough was a four-way tie* decided by
+   alphabetical order. New tie-breaker: equal points -> the illness with
+   the bigger share of its expected signs fitting ("points away" signs
+   are not counted as expected). On the sign-off list (I4).
+**Noted for the doctor:** the STG tonsillitis section does not list
+fever, so tonsillitis only wins this case on the tie-breaker. The doctor
+may want fever added (with a source).
+**Rule from now on:** a change to the knowledge base or the ranking must
+keep every case passing. If a case's expected answer is wrong, change
+the case only with a clinician's agreement and say why.

@@ -1,0 +1,28 @@
+# MADE-UP PATIENT. Expected answers are an Ironclad draft for clinician review.
+id: uti-simple
+title: Woman with burning and frequent urine, no fever
+based_on: PHC STG 8.4 Urinary tract infection
+status: draft
+patient:
+  age: 28
+  sex: F
+  pregnant: false
+  structured_symptoms:
+  - code: painful-urination
+    name: painful-urination
+    present: true
+  - code: frequent-urination
+    name: frequent-urination
+    present: true
+  - code: fever
+    name: fever
+    present: false
+  readings:
+    temperature_c: 36.8
+    pulse: 80
+    bp: 118/76
+    respiratory_rate: 16
+    oxygen_pct: 98
+    consciousness: alert
+expect:
+  first: urinary-tract-infection

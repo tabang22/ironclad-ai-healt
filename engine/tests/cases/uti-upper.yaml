@@ -1,0 +1,20 @@
+# MADE-UP PATIENT. Expected answers are an Ironclad draft for clinician review.
+id: uti-upper
+title: Burning urine with fever and vomiting
+based_on: PHC STG 8.4 Urinary tract infection (upper UTI)
+status: draft
+patient:
+  age: 40
+  sex: F
+  pregnant: false
+  structured_symptoms:
+  - code: painful-urination
+    name: painful-urination
+    present: true
+  - code: vomiting
+    name: vomiting
+    present: true
+  readings:
+    temperature_c: 38.6
+expect:
+  first: urinary-tract-infection

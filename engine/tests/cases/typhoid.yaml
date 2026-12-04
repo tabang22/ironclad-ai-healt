@@ -1,0 +1,28 @@
+# MADE-UP PATIENT. Expected answers are an Ironclad draft for clinician review.
+id: typhoid
+title: Fever with tummy pain, diarrhoea and blood in the stool
+based_on: PHC STG 2.13 Typhoid fever
+status: draft
+patient:
+  age: 19
+  sex: M
+  structured_symptoms:
+  - code: fever
+    name: fever
+    present: true
+  - code: abdominal-pain
+    name: abdominal-pain
+    present: true
+  - code: headache
+    name: headache
+    present: true
+  - code: diarrhoea
+    name: diarrhoea
+    present: true
+  - code: blood-in-stool
+    name: blood-in-stool
+    present: true
+expect:
+  first: typhoid-fever
+  danger_signs_for:
+  - typhoid-fever

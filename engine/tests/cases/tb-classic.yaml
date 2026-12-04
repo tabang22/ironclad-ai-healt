@@ -1,0 +1,20 @@
+# MADE-UP PATIENT. Expected answers are an Ironclad draft for clinician review.
+id: tb-classic
+title: Cough for weeks, night sweats and weight loss
+based_on: PHC STG 17.4 Pulmonary TB (17.4.3 TB symptoms)
+status: draft
+patient:
+  age: 36
+  sex: M
+  structured_symptoms:
+  - code: cough
+    name: cough
+    present: true
+  - code: night-sweats
+    name: night-sweats
+    present: true
+  - code: weight-loss
+    name: weight-loss
+    present: true
+expect:
+  first: pulmonary-tb-adult

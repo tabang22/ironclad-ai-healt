@@ -1,0 +1,19 @@
+# MADE-UP PATIENT. Expected answers are an Ironclad draft for clinician review.
+id: child-cough-fever
+title: 'Four-year-old with cough and fever: adult-only illnesses are left out'
+based_on: PHC STG 17.3.4 / 17.4.1 (adult sections)
+status: draft
+patient:
+  age: 4
+  sex: F
+  structured_symptoms:
+  - code: cough
+    name: cough
+    present: true
+  - code: fever
+    name: fever
+    present: true
+expect:
+  excludes:
+  - pneumonia-adult
+  - pulmonary-tb-adult

@@ -1,0 +1,21 @@
+# MADE-UP PATIENT. Expected answers are an Ironclad draft for clinician review.
+id: tick-bite-fever
+title: Fever, rash and headache after a farm visit
+based_on: PHC STG 10.14 Tick bite fever
+status: draft
+patient:
+  age: 45
+  sex: M
+  symptoms: visited a cattle farm last week
+  structured_symptoms:
+  - code: fever
+    name: fever
+    present: true
+  - code: rash
+    name: rash
+    present: true
+  - code: headache
+    name: headache
+    present: true
+expect:
+  first: tick-bite-fever

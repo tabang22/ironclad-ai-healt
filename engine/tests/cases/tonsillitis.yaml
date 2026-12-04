@@ -1,0 +1,20 @@
+# MADE-UP PATIENT. Expected answers are an Ironclad draft for clinician review.
+id: tonsillitis
+title: Sore throat and fever, no cough
+based_on: PHC STG 19.6 Tonsillitis and pharyngitis
+status: draft
+patient:
+  age: 14
+  sex: M
+  structured_symptoms:
+  - code: sore-throat
+    name: sore-throat
+    present: true
+  - code: fever
+    name: fever
+    present: true
+  - code: cough
+    name: cough
+    present: false
+expect:
+  first: tonsillitis-pharyngitis

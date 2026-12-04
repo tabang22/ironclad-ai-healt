@@ -1,0 +1,28 @@
+# MADE-UP PATIENT. Expected answers are an Ironclad draft for clinician review.
+id: pneumonia-severe
+title: Fever and cough with fast breathing and low blood pressure
+based_on: PHC STG 17.3.4.2 Pneumonia (referral and severe pneumonia)
+status: draft
+patient:
+  age: 58
+  sex: M
+  structured_symptoms:
+  - code: fever
+    name: fever
+    present: true
+  - code: cough
+    name: cough
+    present: true
+  - code: shortness-of-breath
+    name: shortness-of-breath
+    present: true
+  readings:
+    temperature_c: 38.8
+    respiratory_rate: 32
+    bp: 85/55
+    pulse: 118
+expect:
+  safety_level: URGENT
+  first: pneumonia-adult
+  danger_signs_for:
+  - pneumonia-adult

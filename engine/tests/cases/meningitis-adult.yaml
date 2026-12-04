@@ -1,0 +1,29 @@
+# MADE-UP PATIENT. Expected answers are an Ironclad draft for clinician review.
+id: meningitis-adult
+title: Fever, headache, stiff neck and confusion
+based_on: PHC STG 15.8.1 Acute meningitis
+status: draft
+patient:
+  age: 24
+  sex: F
+  pregnant: false
+  structured_symptoms:
+  - code: fever
+    name: fever
+    present: true
+  - code: headache
+    name: headache
+    present: true
+  - code: stiff-neck
+    name: stiff-neck
+    present: true
+  - code: confusion
+    name: confusion
+    present: true
+  readings:
+    temperature_c: 39.2
+expect:
+  safety_level: URGENT
+  first: meningitis-acute
+  danger_signs_for:
+  - meningitis-acute

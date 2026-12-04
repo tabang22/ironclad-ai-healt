@@ -8,7 +8,13 @@ status: draft
 notes: >-
   Notifiable. STG: anyone living in or returning from a malaria area with
   fever (usually within 3 months of possible exposure) should be tested.
-  Symptoms are non-specific. P. falciparum can become severe quickly. The
+  Symptoms are non-specific. P. falciparum can become severe quickly.
+  Other severe-malaria signs (STG 10.7.2, pages 10.9-10.10) include
+  respiratory distress and/or cyanosis, REPEATED vomiting, jaundice,
+  prostration and abnormal bleeding. They are not danger signs here yet
+  because the symptom list cannot tell "repeated vomiting" from any
+  vomiting, or "respiratory distress" from mild shortness of breath
+  (case library, Stage 4b). The
   'strength' values are an Ironclad draft judgement for the clinician to
   confirm or change.
 
@@ -56,14 +62,6 @@ red_flags:
     source: SRC-NDOH-STG-PHC-2024
     where: "Chapter 10, section 10.7.2 Malaria, severe/complicated (page 10.9)"
     note: "STG: sleepiness, confusion, unconsciousness or coma, convulsions = severe malaria, urgent referral"
-  - finding: shortness-of-breath
-    source: SRC-NDOH-STG-PHC-2024
-    where: "Chapter 10, section 10.7.2 Malaria, severe/complicated (page 10.9)"
-    note: "STG: respiratory distress and/or cyanosis"
-  - finding: vomiting
-    source: SRC-NDOH-STG-PHC-2024
-    where: "Chapter 10, section 10.7.2 Malaria, severe/complicated (page 10.10)"
-    note: "STG: repeated vomiting"
 
 investigations:
   - test: thick and thin blood smears (microscopy)

@@ -147,7 +147,7 @@ Health workers only; information, never changes the safety level. The facts come
 | I1 | Points for a sign that fits | strong 3, moderate 2, weak 1 | Adds to the illness's total | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
 | I2 | Points taken away when a 'points away' sign is present | 2 | Lowers the total; shown under 'does not fit' | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
 | I3 | Points taken away when a strong sign is answered No | 1 | Lowers the total; shown under 'does not fit' | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
-| I4 | When an illness is shown | at least 1 fitting sign(s) | Shown with every reason; illnesses with a danger sign present are listed first | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| I4 | When an illness is shown | at least 1 fitting sign(s) | Shown with every reason; illnesses with a danger sign present are listed first; equal points -> the bigger share of the illness's signs fitting goes first | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
 
 ## Sign-off
 

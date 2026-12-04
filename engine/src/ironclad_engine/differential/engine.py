@@ -81,6 +81,11 @@ class Possibility:
     tests: list[Evidence] = field(default_factory=list)
     signs_total: int = 0
 
+    @property
+    def share_fitting(self) -> float:
+        """Share of this illness's listed signs that fit (0 to 1)."""
+        return len(self.fits) / self.signs_total if self.signs_total else 0.0
+
     def to_dict(self) -> dict[str, Any]:
         return {"id": self.id, "name": self.name, "icd10": self.icd10,
                 "must_not_miss": self.must_not_miss, "status": self.status,
@@ -192,7 +197,7 @@ def consider(c: Condition, kb: KnowledgeBase, answers: dict[str, bool],
              readings: dict[str, Optional[float]]) -> Possibility:
     """Match one illness against the patient."""
     poss = Possibility(c.id, c.name, c.icd10, c.must_not_miss, c.status, 0,
-                       signs_total=len(c.findings))
+                       signs_total=sum(1 for f in c.findings if f["strength"] != "against"))
     unknown: list[tuple[int, str, bool]] = []   # (order, name, is_reading)
     reading_ids = {r["id"] for r in kb.readings}
 
@@ -248,6 +253,9 @@ def find_possibilities(p: Patient, kb: Optional[KnowledgeBase] = None,
         poss = consider(c, kb, answers, readings)
         if len(poss.fits) >= MIN_FITTING_SIGNS:
             d.possibilities.append(poss)
-    # Danger signs first, then most points, then must-not-miss, then name.
-    d.possibilities.sort(key=lambda x: (not x.danger_signs, -x.score, not x.must_not_miss, x.name))
+    # Danger signs first, then most points; equal points -> the illness with
+    # the bigger SHARE of its signs fitting (a closer match), then
+    # must-not-miss, then name.
+    d.possibilities.sort(key=lambda x: (not x.danger_signs, -x.score, -x.share_fitting,
+                                        not x.must_not_miss, x.name))
     return d

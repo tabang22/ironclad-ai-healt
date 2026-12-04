@@ -1,0 +1,25 @@
+# MADE-UP PATIENT. Expected answers are an Ironclad draft for clinician review.
+id: well-adult
+title: Routine visit, no symptoms, normal readings
+based_on: '(control case: nothing should be suggested)'
+status: draft
+patient:
+  age: 40
+  sex: M
+  structured_symptoms:
+  - code: fever
+    name: fever
+    present: false
+  - code: cough
+    name: cough
+    present: false
+  readings:
+    temperature_c: 36.6
+    pulse: 72
+    bp: 120/80
+    respiratory_rate: 14
+    oxygen_pct: 98
+    consciousness: alert
+expect:
+  safety_level: NONE
+  no_possibilities: true

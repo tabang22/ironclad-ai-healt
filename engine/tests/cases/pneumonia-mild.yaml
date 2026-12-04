@@ -1,0 +1,27 @@
+# MADE-UP PATIENT. Expected answers are an Ironclad draft for clinician review.
+id: pneumonia-mild
+title: Fever, cough and chest pain, readings otherwise fine
+based_on: PHC STG 17.3.4 Pneumonia
+status: draft
+patient:
+  age: 32
+  sex: F
+  pregnant: false
+  structured_symptoms:
+  - code: fever
+    name: fever
+    present: true
+  - code: cough
+    name: cough
+    present: true
+  - code: chest-pain
+    name: chest-pain
+    present: true
+  readings:
+    temperature_c: 38.4
+    respiratory_rate: 20
+    bp: 120/78
+expect:
+  first: pneumonia-adult
+  includes:
+  - pulmonary-tb-adult

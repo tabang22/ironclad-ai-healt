@@ -1,0 +1,21 @@
+# MADE-UP PATIENT. Expected answers are an Ironclad draft for clinician review.
+id: sore-throat-with-cough
+title: Sore throat with cough (cough points away from strep throat)
+based_on: PHC STG 19.6 Tonsillitis and pharyngitis
+status: draft
+patient:
+  age: 25
+  sex: F
+  pregnant: false
+  structured_symptoms:
+  - code: sore-throat
+    name: sore-throat
+    present: true
+  - code: cough
+    name: cough
+    present: true
+expect:
+  not_first:
+  - tonsillitis-pharyngitis
+  includes:
+  - tonsillitis-pharyngitis

@@ -1,4 +1,4 @@
 # IRONCLAD HEALTH - knowledge base version.
 # Raise it whenever anything in knowledge/ changes. It is stored with
 # every analysis, so we can always see what the system "knew" at the time.
-version: "2026.12-kb2"
+version: "2026.12-kb3"

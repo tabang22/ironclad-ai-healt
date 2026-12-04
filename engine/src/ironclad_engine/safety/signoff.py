@@ -281,7 +281,8 @@ def sections() -> list[Section]:
             Item("I4", "When an illness is shown",
                  f"at least {df.MIN_FITTING_SIGNS} fitting sign(s)",
                  "Shown with every reason; illnesses with a danger sign present are "
-                 "listed first", "Ironclad decision", DRAFT, ref(D, "MIN_FITTING_SIGNS")),
+                 "listed first; equal points -> the bigger share of the illness's signs "
+                 "fitting goes first", "Ironclad decision", DRAFT, ref(D, "MIN_FITTING_SIGNS")),
         ])
 
     return [single, pregnancy, children, plausible, news, patterns, trends, words, possible]
