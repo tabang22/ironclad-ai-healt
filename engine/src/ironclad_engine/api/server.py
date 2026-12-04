@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from ironclad_engine.ai import assistant
+from ironclad_engine.audit import ai_log
 from ironclad_engine.differential import find_possibilities
 from ironclad_engine.intake import prepare_patient
 from ironclad_engine.intake.catalogue import default_catalogue
@@ -93,7 +94,7 @@ def check(request: Request, response: Response,
     Only for logged-in health workers. Body: the same JSON as a patient
     file, plus "use_ai": true/false.
     """
-    v1_api.require_health_worker(request, response)
+    token = v1_api.require_health_worker(request, response)
     use_ai = bool(payload.pop("use_ai", True))
     try:
         patient = prepare_patient(payload)
@@ -107,13 +108,15 @@ def check(request: Request, response: Response,
         # Stage 4: possible illnesses - health workers only (D4), never saved
         # to a patient's own view, never changes the safety level.
         "possibilities": differential.to_dict(),
-        "ai": {"requested": use_ai, "answer": None, "error": None},
+        "ai": {"requested": use_ai, "answer": None, "error": None, "audit": None},
     }
     if use_ai:
-        # Stage 5: a checked, structured answer; it cannot change the above.
-        answer, error = assistant.try_get_answer(patient, assessment, differential)
-        result["ai"]["answer"] = answer
-        result["ai"]["error"] = error
+        # Stage 5a: a checked, structured answer; it cannot change the above.
+        run = assistant.run_ai(patient, assessment, differential)
+        result["ai"]["answer"] = run.answer
+        result["ai"]["error"] = run.error
+        # Stage 5b: every AI request is recorded (no patient text stored).
+        result["ai"]["audit"] = ai_log.record_ai_request(run, assessment, differential, token)
     return result
 
 

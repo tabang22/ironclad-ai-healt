@@ -8,7 +8,10 @@ level or the software's list.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
@@ -49,6 +52,24 @@ def _listed(differential: Optional[Differential]) -> dict[str, str]:
     return {p.id: p.name for p in differential.possibilities}
 
 
+@dataclass
+class AiRun:
+    """Everything about one AI request, for the screen AND the audit record.
+    Holds no patient text: input_sha256 is a fingerprint of what was sent."""
+    input_sha256: str
+    answer: Optional[dict[str, Any]] = None   # checked answer (shown on screen)
+    error: Optional[str] = None               # message for the nurse
+    raw: Optional[dict[str, Any]] = None      # what the AI wrote, before the checks
+    model: Optional[str] = None
+    input_tokens: Optional[int] = None
+    output_tokens: Optional[int] = None
+    duration_ms: int = 0
+
+
+def fingerprint(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 def get_answer(patient: Patient, assessment: Assessment,
                differential: Optional[Differential] = None,
                client: Optional[Any] = None) -> dict[str, Any]:
@@ -57,6 +78,14 @@ def get_answer(patient: Patient, assessment: Assessment,
     Raises AiProblem for an unusable answer, and anthropic SDK errors
     (auth, network, rate limit) to the caller.
     """
+    message = build_user_message(patient, assessment, differential)
+    run = AiRun(input_sha256=fingerprint(message))
+    return _ask(run, message, differential, client)
+
+
+def _ask(run: AiRun, message: str, differential: Optional[Differential],
+         client: Optional[Any]) -> dict[str, Any]:
+    """The request itself. Fills in `run` as it goes (raw, usage, model)."""
     import anthropic  # imported here so the rules and tests work without the SDK
 
     client = client or anthropic.Anthropic()
@@ -64,14 +93,17 @@ def get_answer(patient: Patient, assessment: Assessment,
         model=MODEL,
         max_tokens=16000,
         system=load_system_prompt(),
-        messages=[{"role": "user",
-                   "content": build_user_message(patient, assessment, differential)}],
+        messages=[{"role": "user", "content": message}],
         output_config={"effort": EFFORT,
                        "format": {"type": "json_schema", "schema": ANSWER_SCHEMA}},
         # If the model declines a request, the API retries it on a fallback model.
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",
     )
+    run.model = getattr(response, "model", MODEL)
+    usage = getattr(response, "usage", None)
+    run.input_tokens = getattr(usage, "input_tokens", None)
+    run.output_tokens = getattr(usage, "output_tokens", None)
 
     if response.stop_reason == "refusal":
         raise AiProblem("The AI could not answer for this patient. "
@@ -85,10 +117,11 @@ def get_answer(patient: Patient, assessment: Assessment,
         raise AiProblem("The AI answer could not be read. Please try again.") from None
     if not isinstance(raw, dict):
         raise AiProblem("The AI answer could not be read. Please try again.")
+    run.raw = raw
 
     checked = check_answer(raw, _listed(differential))
     return {**checked.to_dict(), "disclaimer": DISCLAIMER,
-            "model": getattr(response, "model", MODEL), "prompt_version": PROMPT_VERSION}
+            "model": run.model, "prompt_version": PROMPT_VERSION}
 
 
 def answer_as_text(answer: dict[str, Any]) -> str:
@@ -113,30 +146,40 @@ def answer_as_text(answer: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def try_get_answer(patient: Patient, assessment: Assessment,
-                   differential: Optional[Differential] = None,
-                   client: Optional[Any] = None) -> tuple[Optional[dict], Optional[str]]:
-    """Like get_answer, but never raises for API problems.
-
-    Returns (answer, None) on success, or (None, error_message) with a
-    short message a nurse can understand.
-    """
+def run_ai(patient: Patient, assessment: Assessment,
+           differential: Optional[Differential] = None,
+           client: Optional[Any] = None) -> AiRun:
+    """Ask the AI. Never raises for API problems: the result is in run.answer
+    or run.error (a short message a nurse can understand)."""
     import anthropic
 
+    message = build_user_message(patient, assessment, differential)
+    run = AiRun(input_sha256=fingerprint(message))
+    started = time.monotonic()
     try:
-        return get_answer(patient, assessment, differential, client), None
+        run.answer = _ask(run, message, differential, client)
     except AiProblem as exc:
-        return None, str(exc)
+        run.error = str(exc)
     except TypeError as exc:
         # The SDK raises TypeError when no API key or login is set at all.
         if "authentication" not in str(exc).lower():
             raise
-        return None, "AI not available: no API key is set on the server."
+        run.error = "AI not available: no API key is set on the server."
     except anthropic.AuthenticationError:
-        return None, "AI not available: the server's API key is wrong."
+        run.error = "AI not available: the server's API key is wrong."
     except anthropic.APIConnectionError:
-        return None, "AI not available: the server has no internet connection."
+        run.error = "AI not available: the server has no internet connection."
     except anthropic.RateLimitError:
-        return None, "AI is busy. Please try again in a minute."
+        run.error = "AI is busy. Please try again in a minute."
     except anthropic.APIStatusError as exc:
-        return None, f"AI error ({exc.status_code}). Please try again later."
+        run.error = f"AI error ({exc.status_code}). Please try again later."
+    run.duration_ms = int((time.monotonic() - started) * 1000)
+    return run
+
+
+def try_get_answer(patient: Patient, assessment: Assessment,
+                   differential: Optional[Differential] = None,
+                   client: Optional[Any] = None) -> tuple[Optional[dict], Optional[str]]:
+    """Like run_ai, returning just (answer, None) or (None, error_message)."""
+    run = run_ai(patient, assessment, differential, client)
+    return run.answer, run.error

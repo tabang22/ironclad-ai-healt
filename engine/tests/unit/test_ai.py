@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 from ironclad_engine.ai import assistant
 from ironclad_engine.ai.checks import MAX_QUESTIONS, check_answer, problem_with
+from ironclad_engine.audit import ai_log
 from ironclad_engine.differential import find_possibilities
 from ironclad_engine.intake import prepare_patient
 from ironclad_engine.safety.rules import assess
@@ -145,6 +146,49 @@ class UnusableAnswers(unittest.TestCase):
         out = check_answer({}, {"malaria": "Malaria"})
         self.assertTrue(out.passed)
         self.assertEqual(out.summary, "")
+
+
+class AuditRecord(unittest.TestCase):
+    """Stage 5b: the record of each AI request (audit/ai_log.py)."""
+
+    def record(self, answer=None, **fake):
+        p = prepare_patient({**PATIENT, "symptoms": "SECRET-SYMPTOM-WORDS"})
+        a, d = assess(p), find_possibilities(p)
+        run = assistant.run_ai(p, a, d, client=FakeClient(answer, **fake))
+        return run, ai_log.build_record(run, a, d), assistant.build_user_message(p, a, d)
+
+    def test_record_holds_versions_and_ids_but_no_patient_text(self):
+        run, rec, message = self.record(GOOD)
+        self.assertEqual(rec["outcome"], "answered")
+        self.assertEqual(rec["prompt_version"], assistant.PROMPT_VERSION)
+        self.assertTrue(rec["rules_version"] and rec["kb_version"])
+        self.assertIn("malaria", rec["possibility_ids"])
+        self.assertEqual(rec["input_sha256"], assistant.fingerprint(message))
+        text = json.dumps(rec)
+        self.assertNotIn("SECRET-SYMPTOM-WORDS", text)
+        self.assertNotIn("TEST-55", text)
+
+    def test_removed_lines_are_recorded_with_the_raw_answer(self):
+        bad = {**GOOD, "summary": "This is not urgent."}
+        _run, rec, _ = self.record(bad)
+        self.assertEqual(rec["outcome"], "answered_with_removals")
+        self.assertEqual(rec["raw_answer"]["summary"], "This is not urgent.")  # what the AI wrote
+        self.assertEqual(rec["checked_answer"]["summary"], "")                # what was shown
+        self.assertEqual(len(rec["removed"]), 1)
+
+    def test_errors_are_recorded(self):
+        _run, rec, _ = self.record(GOOD, stop_reason="refusal")
+        self.assertEqual(rec["outcome"], "error")
+        self.assertIn("could not answer", rec["error"])
+        self.assertIsNone(rec["checked_answer"])
+
+    def test_record_matches_the_database_rules(self):
+        _run, rec, _ = self.record(GOOD)
+        self.assertRegex(rec["input_sha256"], r"^[0-9a-f]{64}$")
+        self.assertIn(rec["safety_level"], {"URGENT", "PRIORITY", "NONE"})
+        self.assertGreaterEqual(rec["duration_ms"], 0)
+        for key in ("user_id", "clinic_id", "created_at"):   # filled in by the database
+            self.assertNotIn(key, rec)
 
 
 if __name__ == "__main__":

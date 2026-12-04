@@ -521,3 +521,26 @@ health workers only (D4); no name, ID or file number is sent; model
 **Not yet:** an AI key on the server (the founder's decision: it is a
 paid Anthropic account), audit records of each AI answer (5b), and AI
 test runs on the case library (5c, costs money: needs approval).
+
+### D33. A permanent record of every AI request (Stage 5b)
+**Decided by:** Ironclad (draft), 2026-12-04, under the founder's
+instruction to start Stage 5b.
+**What was built:** table `public.ai_audit` (migration 0004) and
+`engine/src/ironclad_engine/audit/ai_log.py`. Every time a health worker
+asks for the AI, one row is saved: when, who and which clinic (filled in
+by the database, not the app), outcome (answered / answered with
+removals / error), model, AI instructions version, rules version,
+knowledge-base version, safety level, the possible illnesses listed,
+what the AI wrote, what was shown after the checks, what the checks
+removed, the error message (e.g. "no API key"), size and time taken.
+**Privacy (POPIA):** no patient text is stored. `input_sha256` is a
+fingerprint of exactly what was sent to the AI, which proves what it saw
+without keeping it. No name, ID or file number is ever sent to the AI.
+The AI's own answer can mention symptoms, so access is limited: you see
+your own records; a clinic admin sees the clinic's records.
+**Rules:** records can never be changed or deleted (like visits and
+results, D7). Saving uses the health worker's own login, so the
+database security rules apply. If saving fails, the patient check still
+works and the screen says the record was not saved.
+**Not yet:** a screen to browse the records (Stage 8, clinician
+dashboard). The full audit log for all actions is Stage 9.

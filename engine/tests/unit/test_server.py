@@ -4,7 +4,9 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
+from ironclad_engine.ai.assistant import AiRun
 from ironclad_engine.api.server import app
+from ironclad_engine.api.supabase_rest import SupabaseError
 
 from .helpers import as_health_worker
 
@@ -58,20 +60,49 @@ class TestCheck(unittest.TestCase):
         self.assertIsNone(data["ai"]["answer"])
         self.assertEqual(res.headers["Cache-Control"], "no-store")
 
+    def ai_run(self, answer=None, error=None):
+        return AiRun(input_sha256="0" * 64, answer=answer, error=error)
+
     def test_with_ai(self):
-        with patch("ironclad_engine.ai.assistant.try_get_answer",
-                   return_value=({"summary": "Could be ..."}, None)) as fake:
+        saved = []
+        with (patch("ironclad_engine.ai.assistant.run_ai",
+                    return_value=self.ai_run({"summary": "Could be ..."})) as fake,
+              patch("ironclad_engine.audit.ai_log.sb.request",
+                    side_effect=lambda *a, **kw: saved.append(kw))):
             data = client.post("/api/check", json={**URGENT_PATIENT, "use_ai": True}).json()
         fake.assert_called_once()
         self.assertEqual(data["ai"]["answer"]["summary"], "Could be ...")
         self.assertIsNone(data["ai"]["error"])
+        self.assertTrue(data["ai"]["audit"]["saved"])
+        self.assertEqual(saved[0]["token"], "token")          # saved with the nurse's own login
+        self.assertEqual(saved[0]["json_body"]["safety_level"], "URGENT")
 
-    def test_ai_error_still_returns_safety(self):
-        with patch("ironclad_engine.ai.assistant.try_get_answer",
-                   return_value=(None, "AI not available: no API key is set on the server.")):
+    def test_ai_error_still_returns_safety_and_is_recorded(self):
+        saved = []
+        with (patch("ironclad_engine.ai.assistant.run_ai",
+                    return_value=self.ai_run(error="AI not available: no API key is set on the server.")),
+              patch("ironclad_engine.audit.ai_log.sb.request",
+                    side_effect=lambda *a, **kw: saved.append(kw))):
             data = client.post("/api/check", json=URGENT_PATIENT).json()
         self.assertEqual(data["safety"]["level"], "URGENT")
         self.assertIn("no API key", data["ai"]["error"])
+        self.assertEqual(saved[0]["json_body"]["outcome"], "error")
+
+    def test_record_failure_never_stops_the_check(self):
+        with (patch("ironclad_engine.ai.assistant.run_ai",
+                    return_value=self.ai_run({"summary": "x"})),
+              patch("ironclad_engine.audit.ai_log.sb.request",
+                    side_effect=SupabaseError(503, "Cannot reach Supabase."))):
+            res = client.post("/api/check", json=URGENT_PATIENT)
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(res.json()["ai"]["audit"]["saved"])
+        self.assertIn("still valid", res.json()["ai"]["audit"]["note"])
+
+    def test_safety_only_check_makes_no_ai_record(self):
+        with patch("ironclad_engine.audit.ai_log.sb.request") as fake:
+            data = client.post("/api/check", json={**URGENT_PATIENT, "use_ai": False}).json()
+        fake.assert_not_called()
+        self.assertIsNone(data["ai"]["audit"])
 
     def test_blank_form_fields(self):
         body = {"use_ai": False, "age": "", "sex": "", "pregnant": "",

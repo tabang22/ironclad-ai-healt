@@ -369,6 +369,11 @@ function renderAi(ai) {
   } else if (ai.answer) {
     out.replaceChildren(...aiAnswerParts(ai.answer));
   }
+  // Stage 5b: was this AI request recorded?
+  if (ai.audit) {
+    out.appendChild(el("p", { className: ai.audit.saved ? "muted small" : "news2-warn",
+      text: ai.audit.note }));
+  }
 }
 
 // Stage 5: the AI's checked answer, box by box. Never innerHTML.
