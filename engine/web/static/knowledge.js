@@ -47,7 +47,8 @@ function conditionsBlock(list) {
             "has been checked (Stage 3b). The checker refuses any condition before then." });
   }
   const rows = list.map((c) => el("tr", {}, [
-    el("td", {}, [el("strong", { text: c.name }), el("div", { className: "muted small", text: c.icd10 || "" })]),
+    el("td", {}, [el("a", { text: c.name, href: `/clinic/knowledge/review#cond-${c.id}` }),
+      el("div", { className: "muted small", text: c.icd10 || "" })]),
     el("td", { text: c.must_not_miss ? "Yes" : "No" }),
     el("td", { text: String(c.findings.length) }),
     el("td", {}, [el("span", { className: STATUS[c.status] || "basis", text: c.status })]),

@@ -136,6 +136,7 @@ class KnowledgeBase:
     conditions: list[Condition]
     readings: list[dict]
     symptom_ids: frozenset[str]
+    finding_names: dict[str, str] = field(default_factory=dict)  # id -> plain name
 
     def source(self, source_id: str) -> Optional[Source]:
         return next((s for s in self.sources if s.id == source_id), None)
@@ -151,7 +152,9 @@ class KnowledgeBase:
                            "usable_sources": sum(1 for s in self.sources if s.usable),
                            "reading_findings": len(self.readings)},
                 "sources": [s.to_dict() for s in self.sources],
-                "conditions": [c.to_dict() for c in self.conditions]}
+                "conditions": [c.to_dict() for c in self.conditions],
+                "readings": [dict(r) for r in self.readings],
+                "finding_names": dict(self.finding_names)}
 
 
 # ------------------------------------------------------------ checking
@@ -396,7 +399,9 @@ def load_knowledge_base(root: Path = KNOWLEDGE_DIR) -> KnowledgeBase:
 
     if errors:
         raise KnowledgeError("The knowledge base has mistakes:\n- " + "\n- ".join(errors))
-    return KnowledgeBase(version, sources, conditions, readings, frozenset(symptom_ids))
+    names = {s.id: s.name for s in catalogue.symptoms}
+    names.update({r["id"]: r["name"] for r in readings})
+    return KnowledgeBase(version, sources, conditions, readings, frozenset(symptom_ids), names)
 
 
 @lru_cache(maxsize=1)

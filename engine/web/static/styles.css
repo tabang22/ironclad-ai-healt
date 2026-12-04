@@ -348,7 +348,16 @@ button.pill { border: 0; font: inherit; cursor: pointer; }
 .print-only { display: none; }
 .test-warning a { display: inline-block; margin-top: 4px; font-weight: 600; }
 
+/* Clinician review pack (Stage 3d) */
+.review-block h3 { font-size: 1rem; margin: 16px 0 6px; }
+.review-notes { background: var(--bg, #f4f6f8); padding: 8px 10px; border-radius: 6px; }
+.review-overall { margin-top: 14px; padding: 10px; border: 1px dashed var(--border); border-radius: 6px; line-height: 1.9; }
+.review-sign p { margin: 14px 0; }
+
 @media print {
+  .review-block { break-before: page; }
+  .review-block h3 { break-after: avoid; }
+  .review-overall { break-inside: avoid; }
   .no-print, .footer { display: none !important; }
   .print-only { display: block; font-size: 1.3rem; }
   body { background: #fff; }

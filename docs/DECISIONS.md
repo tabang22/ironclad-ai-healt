@@ -422,3 +422,22 @@ each file says so. Some STG features are not yet in the symptom list
 has a clear STG section. More (towards 20-40) follow after review.
 **Not used yet:** the conditions are only listed on the knowledge base
 page. The engine starts using them in Stage 4.
+
+### D29. How clinician reviews are done and recorded (Stage 3d)
+**Decided by:** Ironclad (draft), 2026-12-04, under the founder's
+instruction to start Stage 3d. The founder has found a doctor to review.
+**What was built:**
+1. A **printable review pack** (`/clinic/knowledge/review`, health
+   workers only): every illness in full with plain symptom names, the
+   guideline section and page for each line, "Agree / Change" boxes, an
+   overall decision per illness, and name, registration and signature.
+2. A **recording tool** (`python -m ironclad_engine.knowledge.review`)
+   that marks an illness `clinician-reviewed` with the reviewer's name,
+   registration number, date and next review (default one year).
+**Rules:** draft -> clinician-reviewed -> approved, one step at a time;
+no future dates; name and registration required; the change is undone
+if the automatic checker fails. The signed paper is the evidence.
+**Why paper first:** it works today, the doctor needs no account, and
+it leaves a signed record. An online approve button needs a clinician
+role and an audit log, which come in Stages 8-9.
+Steps for the founder: `docs/CLINICAL_REVIEW.md`.

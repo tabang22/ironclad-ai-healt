@@ -176,5 +176,18 @@ class TestKnowledgePage(AccountBase):
         self.assertGreaterEqual(data["counts"]["sources"], 2)
         self.assertEqual(self.client.get("/clinic/knowledge").status_code, 200)
 
+    def test_review_pack_has_what_it_needs(self):
+        # Stage 3d: the printable pack needs plain names and the number rules.
+        self.login()
+        data = self.client.get("/api/knowledge", headers=H).json()
+        self.assertEqual(data["finding_names"]["painful-urination"], "Pain or burning when passing urine")
+        self.assertEqual(len(data["readings"]), data["counts"]["reading_findings"])
+        for c in data["conditions"]:
+            for f in c["findings"]:
+                self.assertIn(f["finding"], data["finding_names"])
+        page = self.client.get("/clinic/knowledge/review")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("review.js", page.text)
+
     def test_not_logged_in_refused(self):
         self.assertEqual(self.client.get("/api/knowledge", headers=H).status_code, 401)

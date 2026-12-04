@@ -146,6 +146,12 @@ def knowledge_page() -> FileResponse:
     return FileResponse(WEB_DIR / "knowledge.html", headers={"Cache-Control": "no-cache"})
 
 
+@app.get("/clinic/knowledge/review", include_in_schema=False)
+def review_page() -> FileResponse:
+    """Printable clinician review pack (health workers only, like /clinic)."""
+    return FileResponse(WEB_DIR / "review.html", headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/clinic/signoff", include_in_schema=False)
 def signoff_page() -> FileResponse:
     """Printable clinical sign-off list (health workers only, like /clinic)."""

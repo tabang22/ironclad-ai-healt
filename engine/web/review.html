@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Clinician review pack - Ironclad Health</title>
+  <meta name="theme-color" content="#0f2a44">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="signoff-page">
+  <header class="topbar no-print">
+    <div class="brand">
+      <img src="/static/icon.svg" alt="" width="32" height="32">
+      <div>
+        <h1>IRONCLAD HEALTH</h1>
+        <p class="tagline">Clinician review pack</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <a class="pill pill-muted" href="/clinic/knowledge">Back</a>
+      <button type="button" id="btn-print" class="pill pill-muted">Print / save as PDF</button>
+    </div>
+  </header>
+
+  <!-- Hidden until the server confirms this is a logged-in health worker. -->
+  <main id="review-main" class="signoff" hidden>
+    <h1 class="print-only">Ironclad Health - clinician review pack</h1>
+    <div id="review-check" class="banner" hidden></div>
+    <p id="review-summary" class="signoff-summary"></p>
+
+    <section class="card">
+      <h2>What we are asking you to check</h2>
+      <p>Ironclad Health is a decision-support tool for health workers. It will
+        suggest <strong>possible</strong> infections; the health worker decides.
+        These are <strong>draft</strong> entries. Nothing is used with patients
+        until a registered clinician has reviewed it.</p>
+      <ol>
+        <li><strong>Are the facts right?</strong> Every line was copied from the
+          source shown below, with the section and page, so you can look it up.</li>
+        <li><strong>Are the strengths right?</strong> The guideline does not say how
+          strongly each sign points to an illness. "Strong / Moderate / Weak / Points
+          away" is <strong>our guess</strong>. Please correct it.</li>
+        <li><strong>Is anything important missing</strong>, or should anything be removed?</li>
+      </ol>
+      <p>For each line tick <strong>Agree</strong>, or write the change. At the end of
+        each illness, give an overall decision and your initials.</p>
+      <div id="review-sources"></div>
+    </section>
+
+    <section class="card review-sign">
+      <h2>Reviewer</h2>
+      <p>Full name: ______________________________________</p>
+      <p>Registration (HPCSA / SANC) number: ________________</p>
+    </section>
+
+    <section class="card review-block" id="review-readings"></section>
+    <div id="review-conditions"></div>
+
+    <section class="card review-sign">
+      <h2>Sign-off</h2>
+      <p>I have reviewed the entries above and marked my decisions.</p>
+      <p>Signature: ______________________ Date: ____________</p>
+      <p class="muted small">Ironclad records your review in the knowledge base only for
+        the illnesses you accepted. Changes you ask for are made first and shown to
+        you again.</p>
+    </section>
+  </main>
+
+  <script src="/static/review.js"></script>
+</body>
+</html>
