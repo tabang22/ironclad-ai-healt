@@ -4,7 +4,7 @@
      python -m ironclad_engine.safety.signoff --write -->
 
 **Rules version:** `2026.12-draft5`  
-**Items:** 81 - 15 from a published source, 44 Ironclad drafts, 22 with no source recorded.
+**Items:** 99 - 15 from a published source, 62 Ironclad drafts, 22 with no source recorded.
 
 Every limit and rule the safety layer uses, read directly from the code. Nothing here is approved yet. For each item the clinical advisor ticks **Approve**, or writes the **change** and the reason. Approved changes are made in the code, `RULES_VERSION` is raised, and the decision is recorded in `docs/DECISIONS.md` (see `docs/SAFETY.md`).
 
@@ -158,8 +158,33 @@ The AI answers in fixed boxes. A line that breaks a rule is removed before anyon
 | J1 | Lines that lower urgency are removed | e.g. 'not urgent', 'can go home', 'no need to refer', 'looks fine', 'can wait' | Removed and reported | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
 | J2 | Lines that sound like a diagnosis are removed | e.g. 'the patient has', 'diagnosis is', 'diagnosed with' | Removed and reported | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
 | J3 | Medicine advice is removed | doses (e.g. '500 mg', '5 ml'), how often to take, stopping or changing medicines | Removed and reported | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
-| J4 | Comments on illnesses not in the software's list are removed | the AI must use the list's exact ids | Removed and reported | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
-| J5 | Most items kept in each box | comments on listed illnesses 4, other possibilities 3, questions 5, missing information 5, extra warnings 3; each line at most 600 characters | Extra items dropped and reported | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| J4 | Illnesses using an id that is not in the software's list are removed | the AI must use the list's exact ids, or an empty id for an illness outside the Ironclad library (shown as 'not in the Ironclad library') | Removed and reported | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| J5 | Most items kept in each box | top 3 most likely 3, all possibilities 10, questions 5, missing information 5, extra warnings 3; each line at most 600 characters | Extra items dropped and reported | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| J6 | Danger signs left out of the AI's top 3 | an illness in the software's list with a danger sign present that is not in the AI's top 3 | The software adds a reminder above the AI answer so it is not overlooked | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+
+## K. What patients see after a safety check (decision D34)
+
+Patients see the danger level, the danger combinations and what they can lead to, the ranked list of possible illnesses, and the TYPE of specialist doctor for each. Ironclad never names a real doctor. Always shown with 'this is not a diagnosis'.
+
+| ID | Rule | Current value | Result | Source | Basis | Advisor decision |
+|---|---|---|---|---|---|---|
+| K1 | Where to go first, by danger level | URGENT: Do not wait for an appointment. Go to the nearest hospital emergency unit now, or call 10177 for an ambulance (112 from a mobile phone).; PRIORITY: See a nurse or doctor at your clinic, or a GP (family doctor), TODAY. They can refer you to the specialist if needed.; NONE: If you are worried or it does not get better, visit your clinic or a GP (family doctor). They can refer you to the specialist if needed. | Shown to the patient; never calmer than the danger level | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| K2 | An illness with a danger sign present | at least PRIORITY wording ('today') | Shown to the patient under that illness | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| K3 | Children | under 18: children's doctor - a paediatrician named first | Shown to the patient | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| K4 | Specialist type for illness 'malaria' | infection specialist - an infectious diseases physician | Shown to the patient | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| K5 | Specialist type for illness 'meningitis-acute' | brain and nerve specialist (neurologist) or infection specialist | Shown to the patient | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| K6 | Specialist type for illness 'pneumonia-adult' | chest (lung) specialist - a pulmonologist | Shown to the patient | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| K7 | Specialist type for illness 'pulmonary-tb-adult' | chest (lung) specialist - a pulmonologist | Shown to the patient | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| K8 | Specialist type for illness 'tick-bite-fever' | infection specialist - an infectious diseases physician | Shown to the patient | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| K9 | Specialist type for illness 'tonsillitis-pharyngitis' | ear, nose and throat specialist - an ENT specialist | Shown to the patient | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| K10 | Specialist type for illness 'typhoid-fever' | infection specialist - an infectious diseases physician | Shown to the patient | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| K11 | Specialist type for illness 'urinary-tract-infection' | urine and bladder specialist - a urologist | Shown to the patient | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| K12 | Specialist type for danger combination 'crb65' | chest (lung) specialist - a pulmonologist | Shown to the patient | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| K13 | Specialist type for danger combination 'meningitis' | hospital emergency doctor first; later a brain and nerve specialist (neurologist) or infection specialist | Shown to the patient | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| K14 | Specialist type for danger combination 'qsofa' | hospital emergency doctor first; later an infection specialist or intensive care doctor | Shown to the patient | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| K15 | Specialist type for danger combination 'tb' | chest (lung) specialist - a pulmonologist | Shown to the patient | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| K16 | Extra note for 'pulmonary-tb-adult' | Public clinics test for TB. | Shown to the patient | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
+| K17 | Extra note for 'tb' | Public clinics test for TB. | Shown to the patient | Ironclad decision | Ironclad draft - no published number | [ ] Approve  [ ] Change: |
 
 ## Sign-off
 

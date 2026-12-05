@@ -22,3 +22,6 @@ supabase/.branches/
 
 # Real patient files must never be committed
 patients/
+
+# Preview log (start-preview.bat hidden)
+engine/preview.log

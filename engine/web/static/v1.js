@@ -345,7 +345,7 @@ checkForm.addEventListener("submit", async (e) => {
     showMsg("#check-msg", err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = "Check now";
+    btn.textContent = "Run safety check";
   }
 });
 
@@ -356,6 +356,8 @@ function renderResult(data) {
   banner.className = `banner banner-${s.level === "NONE" ? "ok" : s.level.toLowerCase()}`;
   banner.replaceChildren(el("div", { text: s.banner }));
   if (s.reasons.length) banner.appendChild(list(s.reasons.map(stripLevel)));
+
+  renderGuide(data.guide);
 
   const box = $("#result-details");
   box.replaceChildren();
@@ -370,6 +372,67 @@ function renderResult(data) {
   box.appendChild(el("p", { className: "muted", text: s.disclaimer }));
 
   $("#result-saved").textContent = data.saved ? "Saved to your history." : (data.save_error || "Not saved.");
+}
+// D34: danger combinations, possible illnesses and the type of doctor.
+const GO_CLASS = { URGENT: "guide-go-urgent", PRIORITY: "guide-go-priority", NONE: "" };
+function doctorBox(item, goText) {
+  const box = el("div", { className: "guide-doctor" }, [
+    el("div", {}, [el("strong", { text: "Specialist: " }), el("span", { text: item.doctor })]),
+    el("div", { className: GO_CLASS[item.level] || "", text: `Where to go first: ${goText}` }),
+  ]);
+  if (item.note) box.appendChild(el("div", { className: "muted", text: item.note }));
+  return box;
+}
+function renderGuide(g) {
+  const box = $("#result-guide");
+  box.replaceChildren();
+  if (!g) return;
+  if (g.patterns.length) {
+    const c = el("div", { className: "card" }, [
+      el("h2", { text: "Danger signs together" }),
+      el("p", { className: "muted", text: g.patterns_note }),
+    ]);
+    for (const p of g.patterns) {
+      c.appendChild(el("div", { className: "guide-item" }, [
+        el("div", { className: "guide-head" }, [el("strong", { text: p.name })]),
+        el("p", { text: `Can lead to: ${p.can_lead_to.join("; ")}` }),
+        el("p", { className: "muted", text: `Because of: ${p.found.join(", ")}` }),
+        doctorBox(p, p.what_to_do),
+      ]));
+    }
+    box.appendChild(c);
+  }
+  const c = el("div", { className: "card" }, [
+    el("h2", { text: "Possible illnesses" }),
+    el("p", { className: "news2-warn", text: g.note }),
+  ]);
+  if (g.error) {
+    c.appendChild(el("p", { className: "form-error", text: g.error }));
+  } else if (!g.possibilities.length) {
+    c.appendChild(el("p", { className: "muted",
+      text: "No illness in the list matches yet. Answer more symptom questions (Yes / No) and add readings." }));
+  }
+  for (const p of g.possibilities) {
+    const item = el("div", { className: "guide-item" }, [
+      el("div", { className: "guide-head" }, [
+        el("span", { className: "poss-rank", text: String(p.rank) }),
+        el("strong", { text: p.name }),
+        el("span", { className: "muted small", text: `${p.fits.length} of ${p.signs_total} signs fit` }),
+      ]),
+    ]);
+    if (p.danger_signs.length) {
+      item.appendChild(el("p", { className: "guide-go-urgent", text: `Danger signs: ${p.danger_signs.join(", ")}` }));
+    }
+    if (p.fits.length) item.appendChild(el("p", { text: `Signs that fit: ${p.fits.join(", ")}` }));
+    if (p.does_not_fit.length) {
+      item.appendChild(el("p", { className: "muted", text: `Signs that do not fit: ${p.does_not_fit.join(", ")}` }));
+    }
+    item.appendChild(doctorBox(p, p.where_to_go));
+    c.appendChild(item);
+  }
+  c.appendChild(el("p", { className: "muted small",
+    text: "Ironclad never names a doctor. Your clinic or GP refers you to a specialist if you need one." }));
+  box.appendChild(c);
 }
 $("#btn-again").addEventListener("click", () => { prepareCheck(); showView("check"); });
 $("#btn-to-history").addEventListener("click", () => openHistory());

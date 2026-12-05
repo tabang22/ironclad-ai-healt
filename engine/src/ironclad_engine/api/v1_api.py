@@ -4,7 +4,9 @@ Journey: register / log in -> personal profile -> enter readings and
 symptoms -> the existing safety engine (rules.py) assesses them -> the
 result is shown and saved -> view history and trends.
 
-No AI is used in V1.
+No AI is used in V1. Since D34 (December 2026) the patient's result also
+shows the danger combinations, the ranked list of possible illnesses from
+the knowledge base, and the type of specialist for each (patient_view).
 
 Everyone logs in with an email address. Each time they log in they first
 choose "patient" or "health worker"; the choice must match the account
@@ -30,7 +32,9 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from ironclad_engine.api import supabase_rest as sb
+from ironclad_engine.differential import find_possibilities
 from ironclad_engine.intake import prepare_patient
+from ironclad_engine.patient_view import patient_guide
 from ironclad_engine.safety.rules import RULES_VERSION, assess
 
 ACCESS_COOKIE = "ic_access"
@@ -380,10 +384,16 @@ def new_check(request: Request, response: Response,
     safety["level"] = level
     safety["banner"] = PATIENT_BANNERS[level]
     safety["disclaimer"] = DISCLAIMER
-    # D4: the detailed pattern list and NEWS2 table are for health workers.
-    # Patients still get the level and its reasons above.
+    # D34 (replaces D4 for the patient screen): patients see the danger
+    # combinations and the possible illnesses, in plain words, through
+    # patient_guide. The NEWS2 score table stays for health workers only.
     safety.pop("patterns", None)
     safety.pop("news2", None)
+    try:
+        differential = find_possibilities(patient)
+    except Exception:   # the safety result must never be lost because of the list
+        differential = None
+    guide = patient_guide(result, differential, patient.age)
 
     # The result is always returned, even if saving fails.
     saved, save_error = False, None
@@ -426,8 +436,9 @@ def new_check(request: Request, response: Response,
             "missing": result.missing,
             "signs_found": sorted(result.signs_found),
             "rules_version": RULES_VERSION,
-            # Migration 0003. Patterns (possible conditions) are never stored
-            # on a patient's copy (D4); the database enforces this too.
+            # Migration 0003. Patterns (possible conditions) are not stored
+            # on a patient's copy; the database enforces this too. Since D34
+            # they are SHOWN to the patient (guide) but still not saved.
             "news2_total": result.news2.total if result.news2 and result.news2.applies else None,
             "news2_complete": bool(result.news2 and result.news2.applies and result.news2.complete),
             "news2_risk": result.news2.risk if result.news2 else None,
@@ -442,7 +453,7 @@ def new_check(request: Request, response: Response,
         else:
             save_error = f"Not saved: {exc.message}"
 
-    return {"safety": safety, "saved": saved, "save_error": save_error}
+    return {"safety": safety, "guide": guide, "saved": saved, "save_error": save_error}
 
 
 @router.get("/me/history")

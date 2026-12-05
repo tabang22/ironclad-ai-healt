@@ -8,7 +8,8 @@ import unittest
 from types import SimpleNamespace
 
 from ironclad_engine.ai import assistant
-from ironclad_engine.ai.checks import MAX_QUESTIONS, check_answer, problem_with
+from ironclad_engine.ai.checks import (MAX_ALL, MAX_QUESTIONS, MAX_TOP, check_answer,
+                                       problem_with)
 from ironclad_engine.audit import ai_log
 from ironclad_engine.differential import find_possibilities
 from ironclad_engine.intake import prepare_patient
@@ -21,9 +22,16 @@ PATIENT = {"file_number": "TEST-55", "age": 30,
 
 GOOD = {
     "summary": "Fever with chills and headache. Malaria could be the cause.",
-    "about_listed": [{"id": "malaria", "comment": "Fits fever and chills. Ask about travel."},
-                     {"id": "typhoid-fever", "comment": "May be possible. Ask about stool."}],
-    "other_possibilities": [{"name": "HIV-related illness", "reason": "Common in South Africa."}],
+    "top_three": [
+        {"name": "Malaria", "library_id": "malaria",
+         "reason": "Fever 38.9 with chills and headache fits. Ask about travel."},
+        {"name": "Typhoid", "library_id": "typhoid-fever", "reason": "May be possible."},
+        {"name": "HIV-related illness", "library_id": "", "reason": "Common in South Africa."}],
+    "all_possibilities": [
+        {"name": "Malaria", "library_id": "malaria", "reason": "Fever with chills."},
+        {"name": "Typhoid", "library_id": "typhoid-fever", "reason": "Ask about stool."},
+        {"name": "HIV-related illness", "library_id": "", "reason": "Common in South Africa."},
+        {"name": "Influenza", "library_id": "", "reason": "Fever and headache."}],
     "questions_to_ask": ["Has the patient been to a malaria area in the last 3 months?"],
     "missing_information": ["Blood pressure, to complete the early-warning score."],
     "extra_warnings": [],
@@ -76,7 +84,9 @@ class GoodAnswer(unittest.TestCase):
         (answer, err), _ = run(GOOD)
         self.assertIsNone(err)
         self.assertTrue(answer["checks"]["passed"])
-        self.assertEqual(answer["about_listed"][0]["name"], "Malaria")
+        self.assertEqual([x["name"] for x in answer["top_three"]],
+                         ["Malaria", "Typhoid fever", "HIV-related illness"])
+        self.assertEqual(len(answer["all_possibilities"]), 4)
         self.assertIn("not a diagnosis", answer["disclaimer"])
         self.assertEqual(answer["prompt_version"], assistant.PROMPT_VERSION)
 
@@ -92,8 +102,8 @@ class ChecksRemoveBadLines(unittest.TestCase):
         return answer
 
     def test_illness_not_in_the_list_removed(self):
-        a = self.check(about_listed=[{"id": "dengue", "comment": "Could be."}])
-        self.assertEqual(a["about_listed"], [])
+        a = self.check(top_three=[{"name": "Dengue", "library_id": "dengue", "reason": "Could be."}])
+        self.assertEqual(a["top_three"], [])
         self.assertIn("not in the software's list", a["checks"]["removed"][0])
 
     def test_lowering_urgency_removed(self):
@@ -102,8 +112,9 @@ class ChecksRemoveBadLines(unittest.TestCase):
         self.assertIn("lowers the urgency", a["checks"]["removed"][0])
 
     def test_diagnosis_claim_removed(self):
-        a = self.check(about_listed=[{"id": "malaria", "comment": "The patient has malaria."}])
-        self.assertEqual(a["about_listed"], [])
+        a = self.check(top_three=[{"name": "Malaria", "library_id": "malaria",
+                                   "reason": "The patient has malaria."}])
+        self.assertEqual(a["top_three"], [])
         self.assertFalse(a["checks"]["passed"])
 
     def test_medicine_dose_removed(self):
@@ -117,15 +128,41 @@ class ChecksRemoveBadLines(unittest.TestCase):
         a = self.check(questions_to_ask=[f"Question {i}?" for i in range(9)])
         self.assertEqual(len(a["questions_to_ask"]), MAX_QUESTIONS)
 
-    def test_other_possibility_repeating_the_list_dropped(self):
-        a = self.check(other_possibilities=[{"name": "Malaria", "reason": "x"}])
-        self.assertEqual(a["other_possibilities"], [])
+    def test_library_name_is_always_the_softwares_own(self):
+        a = self.check(top_three=[{"name": "Bad malaria", "library_id": "malaria", "reason": "x"}])
+        self.assertEqual(a["top_three"][0]["name"], "Malaria")
+
+    def test_repeated_illness_kept_once(self):
+        a = self.check(all_possibilities=[{"name": "Flu", "library_id": "", "reason": "a"},
+                                          {"name": "flu", "library_id": "", "reason": "b"}])
+        self.assertEqual(len(a["all_possibilities"]), 1)
+
+    def test_at_most_three_in_the_top_three(self):
+        five = [{"name": f"Illness {i}", "library_id": "", "reason": "x"} for i in range(5)]
+        a = self.check(top_three=five, all_possibilities=five * 3)
+        self.assertEqual(len(a["top_three"]), MAX_TOP)
+        self.assertLessEqual(len(a["all_possibilities"]), MAX_ALL)
 
     def test_normal_clinical_wording_is_kept(self):
         for ok in ("Blood sugar 2.5 mmol/L is low.", "Hb below 7 g/dL is a sign of severe malaria.",
                    "Ask about travel to a malaria area.", "Oxygen 91% needs rechecking.",
                    "Blood sugar 250 mg/dL may be in the wrong unit."):
             self.assertIsNone(problem_with(ok), ok)
+
+
+class DangerReminder(unittest.TestCase):
+    """J6: an illness with danger signs that the AI left out of its top 3."""
+
+    def test_reminder_added_when_a_danger_illness_is_missing_from_the_top_three(self):
+        out = check_answer({"top_three": [{"name": "Flu", "library_id": "", "reason": "x"}]},
+                           {"malaria": "Malaria"}, danger_ids=["malaria"])
+        self.assertEqual(len(out.reminders), 1)
+        self.assertIn("Malaria", out.reminders[0])
+
+    def test_no_reminder_when_it_is_in_the_top_three(self):
+        out = check_answer({"top_three": [{"name": "M", "library_id": "malaria", "reason": "x"}]},
+                           {"malaria": "Malaria"}, danger_ids=["malaria"])
+        self.assertEqual(out.reminders, [])
 
 
 class UnusableAnswers(unittest.TestCase):

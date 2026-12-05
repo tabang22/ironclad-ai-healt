@@ -23,6 +23,7 @@ from . import rules as r
 from ..ai import checks as ai
 from ..differential import engine as df
 from ..paths import ENGINE_DIR
+from ..patient_view import guide as pv
 from ..trends import changes as ch
 
 DOC_PATH = ENGINE_DIR.parent / "docs" / "CLINICAL_SIGNOFF.md"
@@ -302,21 +303,64 @@ def sections() -> list[Section]:
             Item("J3", "Medicine advice is removed",
                  "doses (e.g. '500 mg', '5 ml'), how often to take, stopping or changing "
                  "medicines", "Removed and reported", "Ironclad decision", DRAFT),
-            Item("J4", "Comments on illnesses not in the software's list are removed",
-                 "the AI must use the list's exact ids", "Removed and reported",
-                 "Ironclad decision", DRAFT),
+            Item("J4", "Illnesses using an id that is not in the software's list are removed",
+                 "the AI must use the list's exact ids, or an empty id for an illness "
+                 "outside the Ironclad library (shown as 'not in the Ironclad library')",
+                 "Removed and reported", "Ironclad decision", DRAFT),
             Item("J5", "Most items kept in each box",
-                 f"comments on listed illnesses {ai.MAX_LISTED}, other possibilities "
-                 f"{ai.MAX_OTHER}, questions {ai.MAX_QUESTIONS}, missing information "
+                 f"top 3 most likely {ai.MAX_TOP}, all possibilities {ai.MAX_ALL}, "
+                 f"questions {ai.MAX_QUESTIONS}, missing information "
                  f"{ai.MAX_MISSING}, extra warnings {ai.MAX_WARNINGS}; each line at most "
                  f"{ai.MAX_TEXT_CHARS} characters", "Extra items dropped and reported",
                  "Ironclad decision", DRAFT,
-                 ref(A, "MAX_LISTED", "MAX_OTHER", "MAX_QUESTIONS", "MAX_MISSING",
+                 ref(A, "MAX_TOP", "MAX_ALL", "MAX_QUESTIONS", "MAX_MISSING",
                      "MAX_WARNINGS", "MAX_TEXT_CHARS")),
+            Item("J6", "Danger signs left out of the AI's top 3",
+                 "an illness in the software's list with a danger sign present that is "
+                 "not in the AI's top 3",
+                 "The software adds a reminder above the AI answer so it is not overlooked",
+                 "Ironclad decision", DRAFT, ref(A, "DANGER_REMINDER")),
         ])
 
+    P = "patient_view.guide"
+    kitems = [
+        Item("K1", "Where to go first, by danger level",
+             "; ".join(f"{lv}: {pv.WHERE_TO_GO[lv]}" for lv in ("URGENT", "PRIORITY", "NONE")),
+             "Shown to the patient; never calmer than the danger level",
+             "Ironclad decision", DRAFT, ref(P, "WHERE_TO_GO")),
+        Item("K2", "An illness with a danger sign present",
+             "at least PRIORITY wording ('today')",
+             "Shown to the patient under that illness", "Ironclad decision", DRAFT),
+        Item("K3", "Children", f"under {pv.CHILD_AGE}: {pv.CHILD_SPECIALIST} named first",
+             "Shown to the patient", "Ironclad decision", DRAFT,
+             ref(P, "CHILD_AGE", "CHILD_SPECIALIST")),
+    ]
+    n = 4
+    for cid, doc in sorted(pv.CONDITION_SPECIALISTS.items()):
+        kitems.append(Item(f"K{n}", f"Specialist type for illness '{cid}'", doc,
+                           "Shown to the patient", "Ironclad decision", DRAFT,
+                           ref(P, "CONDITION_SPECIALISTS")))
+        n += 1
+    for key, doc in sorted(pv.PATTERN_SPECIALISTS.items()):
+        kitems.append(Item(f"K{n}", f"Specialist type for danger combination '{key}'", doc,
+                           "Shown to the patient", "Ironclad decision", DRAFT,
+                           ref(P, "PATTERN_SPECIALISTS")))
+        n += 1
+    for key, note in sorted(pv.EXTRA_NOTES.items()):
+        kitems.append(Item(f"K{n}", f"Extra note for '{key}'", note,
+                           "Shown to the patient", "Ironclad decision", DRAFT,
+                           ref(P, "EXTRA_NOTES")))
+        n += 1
+    patient_side = Section(
+        "K. What patients see after a safety check (decision D34)",
+        "Patients see the danger level, the danger combinations and what they can lead "
+        "to, the ranked list of possible illnesses, and the TYPE of specialist doctor for "
+        "each. Ironclad never names a real doctor. Always shown with 'this is not a "
+        "diagnosis'.",
+        kitems)
+
     return [single, pregnancy, children, plausible, news, patterns, trends, words, possible,
-            aichecks]
+            aichecks, patient_side]
 
 
 def all_items() -> list[Item]:

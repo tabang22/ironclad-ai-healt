@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from ironclad_engine.ai import checks as ai_checks
 from ironclad_engine.differential import engine as differential
+from ironclad_engine.patient_view import guide as patient_guide
 from ironclad_engine.safety import combinations, news2, rules, signoff
 from ironclad_engine.trends import changes
 
@@ -15,6 +16,7 @@ MODULES = {
     "trends.changes": changes,
     "differential.engine": differential,
     "ai.checks": ai_checks,
+    "patient_view.guide": patient_guide,
 }
 
 

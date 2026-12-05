@@ -12,7 +12,8 @@ patient's answers (symptom Yes / No / not asked) and readings, and lists:
 
 Every reason carries its source and page. Illnesses are ranked by a
 simple, visible points total. This is information for HEALTH WORKERS
-ONLY (D4). It never changes the safety level, and it is not a diagnosis.
+(and, since D34, patients in plain words). It never changes the safety
+level, and it is not a diagnosis.
 
 !!! The points below are an IRONCLAD DRAFT. They are on the clinical
 sign-off list (section I) and must be approved by a clinician. !!!

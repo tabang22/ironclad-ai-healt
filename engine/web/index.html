@@ -10,7 +10,7 @@
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icon.svg">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/styles.css?v=19">
 </head>
 <body>
   <header class="topbar">
@@ -43,11 +43,15 @@
       <div id="safety"></div>
       <div id="possibilities"></div>
       <div class="card ai-card">
-        <h2>AI suggestion</h2>
+        <h2>AI check: all possible illnesses and the 3 most likely</h2>
         <div id="ai-output" class="ai-output"></div>
       </div>
       <button type="button" id="new-patient" class="btn btn-secondary btn-wide">New patient</button>
     </section>
+
+    <nav class="tabs" aria-label="Sections">
+      <button type="button" class="active" aria-current="page">Check patient using AI</button>
+    </nav>
 
     <form id="patient-form" novalidate autocomplete="off">
       <p class="privacy">Do <strong>not</strong> enter the patient's name or SA ID number.</p>
@@ -175,8 +179,7 @@
       <p id="form-error" class="form-error" role="alert" hidden></p>
 
       <div class="actions">
-        <button type="submit" id="btn-ai" class="btn btn-primary">Check patient</button>
-        <button type="button" id="btn-safety" class="btn btn-secondary">Safety check only</button>
+        <button type="submit" id="btn-ai" class="btn btn-primary btn-wide">Check patient using AI</button>
       </div>
     </form>
   </main>
@@ -185,6 +188,6 @@
     This is a suggestion for the doctor. It is not a diagnosis.
   </footer>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=19"></script>
 </body>
 </html>

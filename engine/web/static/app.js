@@ -6,7 +6,6 @@ const $ = (sel) => document.querySelector(sel);
 const form = $("#patient-form");
 const results = $("#results");
 const btnAi = $("#btn-ai");
-const btnSafety = $("#btn-safety");
 
 // ------------------------------------------------------------ helpers
 function el(tag, opts = {}, children = []) {
@@ -290,7 +289,7 @@ function news2Card(n) {
 }
 
 // Possible illnesses (Stage 4): from the knowledge base, no AI.
-// Health workers only (D4). Never changes the safety level above.
+// Full detail for health workers (patients get a plain version, D34). Never changes the safety level above.
 function shortWhere(e) {
   return e.where.replace(/^Chapter \d+, /, "").replace(/ \(page/, " (p.");
 }
@@ -362,7 +361,7 @@ function renderAi(ai) {
   const out = $("#ai-output");
   out.replaceChildren();
   if (!ai.requested) {
-    out.appendChild(el("p", { className: "muted", text: "Not requested (safety check only)." }));
+    out.appendChild(el("p", { className: "muted", text: "Not requested." }));
   } else if (ai.error) {
     out.appendChild(el("p", { className: "ai-error", text: ai.error }));
     out.appendChild(el("p", { className: "muted", text: "The safety check above still applies." }));
@@ -388,11 +387,22 @@ function aiAnswerParts(a) {
       list(a.extra_warnings),
     ]));
   }
+  if (a.reminders && a.reminders.length) {
+    parts.push(el("div", { className: "banner banner-priority" }, [
+      el("div", { text: "Reminder from the software" }), list(a.reminders)]));
+  }
   if (a.summary) parts.push(el("p", { className: "ai-summary", text: a.summary }));
-  section("About the possible illnesses above",
-    (a.about_listed || []).map((x) => `${x.name}: ${x.comment}`));
-  section("Other possibilities to consider (not from the Ironclad library - check the guideline)",
-    (a.other_possibilities || []).map((x) => `${x.name}: ${x.reason}`));
+  const libraryTag = (x) => (x.library_id ? "" : " (not in the Ironclad library - check the guideline)");
+  if (a.top_three && a.top_three.length) {
+    parts.push(el("h3", { text: "Top 3 most likely (AI suggestion)" }));
+    parts.push(el("ol", { className: "ai-top3" }, a.top_three.map((x) => el("li", {}, [
+      el("strong", { text: x.name }),
+      el("span", { className: "muted small", text: libraryTag(x) }),
+      el("div", { text: x.reason }),
+    ]))));
+  }
+  section("All possible illnesses to consider",
+    (a.all_possibilities || []).map((x) => `${x.name}${libraryTag(x)}: ${x.reason}`));
   section("Questions to ask", a.questions_to_ask);
   section("Missing information", a.missing_information);
   const removed = (a.checks && a.checks.removed) || [];
@@ -407,13 +417,13 @@ function aiAnswerParts(a) {
 }
 
 function setBusy(busy, useAi) {
-  btnAi.disabled = btnSafety.disabled = busy;
+  btnAi.disabled = busy;
   btnAi.replaceChildren();
   if (busy && useAi) {
     btnAi.appendChild(el("span", { className: "spinner" }));
     btnAi.appendChild(document.createTextNode("Thinking…"));
   } else {
-    btnAi.textContent = "Check patient";
+    btnAi.textContent = "Check patient using AI";
   }
 }
 
@@ -461,7 +471,6 @@ async function runCheck(useAi) {
 }
 
 form.addEventListener("submit", (e) => { e.preventDefault(); runCheck(true); });
-btnSafety.addEventListener("click", () => runCheck(false));
 
 $("#new-patient").addEventListener("click", () => {
   form.reset();

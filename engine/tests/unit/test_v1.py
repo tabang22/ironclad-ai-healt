@@ -358,15 +358,27 @@ class TestRicherRecord(V1Base):
         }).json()
         self.assertEqual(data["safety"]["level"], "URGENT")
 
-    def test_patient_gets_warning_but_not_the_health_worker_detail(self):
+    def test_patient_sees_danger_combinations_and_possible_illnesses(self):
+        # D34: the patient's "Safety check" shows what the signs can lead to,
+        # the ranked list of possible illnesses and the TYPE of specialist.
         self.login()
         self.make_profile()
         data = self.client.post("/api/v1/me/checks", headers=H, json={
             "readings": {"temperature_c": "38.6"}, "symptoms": "stiff neck"}).json()
-        self.assertEqual(data["safety"]["level"], "URGENT")  # D4: level still shown
-        self.assertNotIn("patterns", data["safety"])
-        self.assertNotIn("news2", data["safety"])
-        self.assertNotIn("possibilities", data)  # D4: no illness list for patients
+        self.assertEqual(data["safety"]["level"], "URGENT")
+        self.assertNotIn("news2", data["safety"])       # score table: health workers only
+        guide = data["guide"]
+        meningitis = guide["patterns"][0]
+        self.assertEqual(meningitis["key"], "meningitis")
+        self.assertIn("bacterial meningitis", meningitis["can_lead_to"])
+        self.assertIn("10177", meningitis["what_to_do"])  # never calmer than URGENT
+        names = [p["name"] for p in guide["possibilities"]]
+        self.assertTrue(names)
+        for p in guide["possibilities"]:
+            self.assertEqual(p["level"], "URGENT")
+            self.assertTrue(p["doctor"])
+        self.assertIn("not a diagnosis", guide["note"])
+        self.assertEqual(self.fake.assessments[0]["patterns"], [])  # still not saved
 
     def test_second_check_compares_with_the_first(self):
         self.login()
@@ -381,7 +393,7 @@ class TestRicherRecord(V1Base):
         self.assertEqual(second["safety"]["level"], "PRIORITY")
         saved = self.fake.assessments[-1]
         self.assertEqual([c["key"] for c in saved["changes"]], keys)
-        self.assertEqual(saved["patterns"], [])  # D4: never on a patient's copy
+        self.assertEqual(saved["patterns"], [])  # shown (D34) but never saved on a patient's copy
         self.assertIn("news2_total", saved)
 
     def test_check_still_runs_if_earlier_checks_cannot_load(self):

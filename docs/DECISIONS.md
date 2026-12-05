@@ -34,6 +34,7 @@ what to tell their clinic, when to seek care, and emergency numbers
 when urgent.
 **Clinicians** get the possible-causes list.
 **Revisit:** in Phase 3, after clinical validation and regulatory advice.
+**Replaced for the patient screen by D34 (2026-12-05).**
 
 ### D5. The engine writes to the database as the user, not as admin
 **Why:** a bug or attack on the engine cannot reach other users' data,
@@ -544,3 +545,48 @@ database security rules apply. If saving fails, the patient check still
 works and the screen says the record was not saved.
 **Not yet:** a screen to browse the records (Stage 8, clinician
 dashboard). The full audit log for all actions is Stage 9.
+
+### D34. Patients see the danger combinations, the possible illnesses and the type of specialist (replaces D4 for the patient screen)
+**Decided by:** the founder, 2026-12-05 ("Full list like health
+workers"; "Type of doctor + where to go").
+**What patients now see** after a "Safety check" (the patient app's
+check is now called that):
+1. the danger level and why (unchanged);
+2. each danger combination found (meningitis, sepsis, pneumonia, TB
+   check), in plain words: what it CAN lead to, what was found, what to
+   do;
+3. the same ranked list of possible illnesses health workers see (from
+   the knowledge base, no AI), with the signs that fit and do not fit
+   and any danger signs;
+4. for each, the TYPE of specialist (e.g. "chest (lung) specialist - a
+   pulmonologist") and where to go first. Ironclad never names a real
+   doctor; the clinic or GP refers.
+**Safety rules kept:** "this is not a diagnosis" on every result; the
+"where to go" wording is never calmer than the danger level; an illness
+with a guideline danger sign gets at least "today" wording; children get
+a children's doctor (paediatrician) first. The NEWS2 score table stays
+for health workers only. Patterns are still NOT saved on a patient's
+copy (database rule from migration 0003): they are shown, not stored.
+**Risks the founder accepted** (the reasons for D4): false fear, false
+comfort that delays care, self-diagnosis, and a likely higher SAHPRA
+medical-device class. The knowledge is still DRAFT (no doctor has
+reviewed it yet) and the screen says so.
+**Draft content:** the specialist types and wording are an Ironclad
+draft, on the sign-off list (section K) for the doctor to approve.
+Code: `engine/src/ironclad_engine/patient_view/guide.py`.
+
+### D35. Health workers: one button, "Check patient using AI", with a top 3
+**Decided by:** the founder, 2026-12-05.
+**What changed:** the health worker page has one action, "Check patient
+using AI" (the "Safety check only" button was removed; the safety check
+still runs first on every check and is still final). The AI answer
+form changed (instructions `2026.12-p3`): the AI looks at the readings
+(breathing rate, pulse, blood pressure, temperature, oxygen, sugar)
+together with the symptoms and lists ALL possible illnesses and
+infections worth considering (at most 10, inside or outside the
+Ironclad library), then the 3 MOST LIKELY with reasons.
+**New check:** if the software found danger signs for an illness and
+the AI left it out of its top 3, the software adds a reminder so it is
+not overlooked (sign-off item J6). All earlier checks still apply.
+**Without an AI key** the page still shows the safety check and the
+software's list; the AI box says "AI not available".

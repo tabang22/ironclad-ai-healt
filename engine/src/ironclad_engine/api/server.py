@@ -10,7 +10,6 @@ Run:
 from __future__ import annotations
 
 import argparse
-import os
 import socket
 from typing import Any
 
@@ -47,13 +46,17 @@ async def security_headers(request: Request, call_next):
     if request.url.path.startswith("/api/"):
         # Patient data must not be kept in browser or proxy caches.
         response.headers["Cache-Control"] = "no-store"
+    else:
+        # Pages, scripts and styles: the browser must ask the server for a
+        # newer version every time, so updates show at once.
+        response.headers["Cache-Control"] = "no-cache"
     return response
 
 
 # ------------------------------------------------------------------ API
 
 def _ai_configured() -> bool:
-    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+    return assistant.api_key_set()
 
 
 @app.get("/api/health")
@@ -105,7 +108,7 @@ def check(request: Request, response: Response,
     differential = find_possibilities(patient)
     result: dict[str, Any] = {
         "safety": assessment.to_dict(),
-        # Stage 4: possible illnesses - health workers only (D4), never saved
+        # Stage 4: possible illnesses (patients see them too since D34), never saved
         # to a patient's own view, never changes the safety level.
         "possibilities": differential.to_dict(),
         "ai": {"requested": use_ai, "answer": None, "error": None, "audit": None},
@@ -212,8 +215,16 @@ def main() -> None:
         print("  trusted clinic network, and only with made-up test patients.")
     if not v1_api.sb.configured():
         print("  NOTE: Supabase is not set up (engine/.env) - nobody can log in.")
+    else:
+        # Open the connection to Supabase now, so the first login is quicker.
+        import threading
+        threading.Thread(target=v1_api.sb.warm_up, daemon=True).start()
     if not _ai_configured():
         print("  NOTE: ANTHROPIC_API_KEY is not set - only the safety check will work.")
+    else:
+        # Load the AI library in the background so the first check is quick.
+        import threading
+        threading.Thread(target=assistant.preload_sdk, daemon=True).start()
     print("  Press Ctrl+C to stop.\n")
     uvicorn.run(app, host=host, port=args.port)
 

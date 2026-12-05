@@ -69,6 +69,26 @@ def _message(res: httpx.Response) -> str:
     return f"Supabase error {res.status_code}."
 
 
+_CLIENT: Optional[httpx.Client] = None
+
+
+def _client() -> httpx.Client:
+    """One shared connection pool. Re-using the connection saves the slow
+    'handshake' (about 1 second) on every call to Supabase."""
+    global _CLIENT
+    if _CLIENT is None:
+        _CLIENT = httpx.Client(timeout=15, limits=httpx.Limits(keepalive_expiry=60))
+    return _CLIENT
+
+
+def warm_up() -> None:
+    """Open the connection in advance. Problems are ignored here."""
+    try:
+        request("GET", "/auth/v1/health")
+    except SupabaseError:
+        pass
+
+
 def request(
     method: str,
     path: str,
@@ -88,8 +108,8 @@ def request(
     if prefer:
         headers["Prefer"] = prefer
     try:
-        res = httpx.request(method, url + path, headers=headers, json=json_body,
-                            params=params, timeout=15)
+        res = _client().request(method, url + path, headers=headers, json=json_body,
+                                params=params)
     except httpx.HTTPError as exc:
         raise SupabaseError(503, "Cannot reach Supabase. Check the internet connection.") from exc
     if res.status_code >= 400:

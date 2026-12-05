@@ -225,6 +225,17 @@ a.btn {  /* links that look like buttons */
 .ai-output h3 { font-size: 0.98rem; margin: 14px 0 4px; }
 .ai-output ul { margin: 0 0 6px; padding-left: 20px; }
 .ai-summary { font-weight: 600; }
+.ai-top3 { padding-left: 22px; }
+.ai-top3 li { margin: 0 0 10px; }
+.ai-top3 li div { margin-top: 2px; }
+
+/* Patient "Safety check" result (D34) */
+.guide-item { border-top: 1px solid var(--line, #ddd); padding: 10px 0; }
+.guide-item:first-of-type { border-top: 0; }
+.guide-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.guide-doctor { background: #eef5ff; border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+.guide-go-urgent { color: #b00020; font-weight: 600; }
+.guide-go-priority { color: #8a4b00; font-weight: 600; }
 .ai-error { color: var(--priority); font-weight: 600; }
 .muted { color: var(--muted); }
 

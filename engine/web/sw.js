@@ -1,7 +1,7 @@
 // Service worker: lets the app be installed and opens the screen
 // offline. Patient checks (/api/...) always go to the server and are
 // never cached.
-const CACHE = "ironclad-shell-v17";
+const CACHE = "ironclad-shell-v19";
 const SHELL = [
   "/",
   "/static/styles.css",
@@ -31,7 +31,7 @@ self.addEventListener("fetch", (event) => {
 
   // Network first so updates show at once; cache when offline.
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-cache" })
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(event.request, copy));

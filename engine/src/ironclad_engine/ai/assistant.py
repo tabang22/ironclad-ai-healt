@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,9 +24,26 @@ from .checks import ANSWER_SCHEMA, check_answer
 
 MODEL = "claude-opus-5-5"
 EFFORT = "high"
-PROMPT_VERSION = "2026.12-p2"   # raise when prompts/system_prompt.md changes
+PROMPT_VERSION = "2026.12-p3"   # raise when prompts/system_prompt.md changes
 DISCLAIMER = "This is a suggestion for the health worker. It is not a diagnosis."
 PROMPT_PATH = PROMPTS_DIR / "system_prompt.md"
+
+
+NO_KEY = "AI not available: no API key is set on the server."
+
+
+def api_key_set() -> bool:
+    """True if the server has an Anthropic key (or login token) set."""
+    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+
+
+def preload_sdk() -> None:
+    """Load the Anthropic library in advance (it takes several seconds the
+    first time), so the first health worker does not wait for it."""
+    try:
+        import anthropic  # noqa: F401
+    except ImportError:
+        pass
 
 
 class AiProblem(Exception):
@@ -50,6 +68,12 @@ def _listed(differential: Optional[Differential]) -> dict[str, str]:
     if differential is None:
         return {}
     return {p.id: p.name for p in differential.possibilities}
+
+
+def _danger_ids(differential: Optional[Differential]) -> list[str]:
+    if differential is None:
+        return []
+    return [p.id for p in differential.possibilities if p.danger_signs]
 
 
 @dataclass
@@ -119,7 +143,7 @@ def _ask(run: AiRun, message: str, differential: Optional[Differential],
         raise AiProblem("The AI answer could not be read. Please try again.")
     run.raw = raw
 
-    checked = check_answer(raw, _listed(differential))
+    checked = check_answer(raw, _listed(differential), _danger_ids(differential))
     return {**checked.to_dict(), "disclaimer": DISCLAIMER,
             "model": run.model, "prompt_version": PROMPT_VERSION}
 
@@ -129,12 +153,16 @@ def answer_as_text(answer: dict[str, Any]) -> str:
     lines = [answer["summary"]] if answer.get("summary") else []
     for w in answer.get("extra_warnings", []):
         lines.append(f"EXTRA WARNING: {w}")
-    if answer.get("about_listed"):
-        lines.append("About the possible illnesses:")
-        lines += [f"  - {x['name']}: {x['comment']}" for x in answer["about_listed"]]
-    if answer.get("other_possibilities"):
-        lines.append("Other possibilities to consider (not from the Ironclad library):")
-        lines += [f"  - {x['name']}: {x['reason']}" for x in answer["other_possibilities"]]
+    for r in answer.get("reminders", []):
+        lines.append(f"REMINDER: {r}")
+    if answer.get("top_three"):
+        lines.append("Top 3 most likely (AI suggestion):")
+        lines += [f"  {i}. {x['name']}: {x['reason']}"
+                  for i, x in enumerate(answer["top_three"], start=1)]
+    if answer.get("all_possibilities"):
+        lines.append("All possibilities to consider:")
+        lines += [f"  - {x['name']}" + ("" if x.get("library_id") else " (not in the Ironclad library)")
+                  + f": {x['reason']}" for x in answer["all_possibilities"]]
     for title, key in (("Questions to ask", "questions_to_ask"),
                        ("Missing information", "missing_information")):
         if answer.get(key):
@@ -151,10 +179,14 @@ def run_ai(patient: Patient, assessment: Assessment,
            client: Optional[Any] = None) -> AiRun:
     """Ask the AI. Never raises for API problems: the result is in run.answer
     or run.error (a short message a nurse can understand)."""
-    import anthropic
-
     message = build_user_message(patient, assessment, differential)
     run = AiRun(input_sha256=fingerprint(message))
+    if client is None and not api_key_set():
+        # No key: answer at once, without loading the (slow) Anthropic library.
+        run.error = NO_KEY
+        return run
+    import anthropic
+
     started = time.monotonic()
     try:
         run.answer = _ask(run, message, differential, client)
@@ -164,7 +196,7 @@ def run_ai(patient: Patient, assessment: Assessment,
         # The SDK raises TypeError when no API key or login is set at all.
         if "authentication" not in str(exc).lower():
             raise
-        run.error = "AI not available: no API key is set on the server."
+        run.error = NO_KEY
     except anthropic.AuthenticationError:
         run.error = "AI not available: the server's API key is wrong."
     except anthropic.APIConnectionError:
